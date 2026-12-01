@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مختبر الهندسة التفاعلي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, precise, encouraging — a student's polished math lab
+   IDEA: a drafting table at night: blue construction lines on ocean-black paper
+   PICTURE: live geometry drawn stroke by stroke in every section
+   COLOUR and TYPE: ocean black #0B1120, ocean blue #0284C7/#38BDF8, white ink; Cairo (AR) + Plus Jakarta Sans (EN)
+   LAYOUT: sticky bar, hero with credit card, six tool bands (figure | controls), rules modal */
+:root{color-scheme:dark;--bg:#0B1120;--bg2:#111827;--line:rgba(56,189,248,.16);--line2:rgba(56,189,248,.36);--blue:#0284C7;--sky:#38BDF8;--royal:#1D4ED8;--ink:#F8FAFC;--mute:#9fb0c8;--ok:#34d399;--bad:#f87171;--amber:#fbbf24;--r:16px;--ease:cubic-bezier(.22,.8,.24,1)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:130px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 'Cairo',system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+html[lang=en] body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;line-height:1.6}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 620px at 88% -8%,rgba(29,78,216,.34),transparent 62%),radial-gradient(760px 520px at 2% 36%,rgba(2,132,199,.17),transparent 62%),linear-gradient(rgba(56,189,248,.045) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,rgba(56,189,248,.045) 1px,transparent 1px) 0 0/40px 40px,var(--bg)}
+a{color:var(--sky)}
+/* header */
+.top{position:sticky;top:0;z-index:20;background:rgba(11,17,32,.74);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);border-bottom:1px solid var(--line)}
+.top-in{max-width:1240px;margin:auto;display:flex;align-items:center;gap:14px;padding:10px max(4vw,14px)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex:none}
+.brand svg{flex:none}
+.brand b{font-weight:800;font-size:17px;display:block;line-height:1.25}.brand small{color:var(--mute);font-size:13px;display:block;line-height:1.3}
+.nav{display:flex;gap:2px;overflow-x:auto;flex:1;scrollbar-width:none;justify-content:center}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;padding:8px 12px;border-radius:10px;color:var(--mute);text-decoration:none;font-weight:600;font-size:14px;transition:color .35s var(--ease),background .35s var(--ease),box-shadow .35s}
+.nav a:hover{color:var(--ink);background:rgba(56,189,248,.08)}
+.nav a.on{color:var(--ink);background:rgba(56,189,248,.14);box-shadow:inset 0 0 0 1px var(--line2)}
+.acts{display:flex;gap:8px;flex:none;margin-inline-start:auto}
+@media(max-width:1060px){.top-in{flex-wrap:wrap;row-gap:6px}.nav{order:3;flex-basis:100%;justify-content:flex-start}}
+@media(max-width:520px){.brand small{display:none}.acts .btn{padding:0 12px}.lawtxt{display:none}}
+/* controls */
+.btn{font:inherit;font-weight:700;font-size:15px;border:0;cursor:pointer;min-height:44px;padding:0 18px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;color:#fff;background:linear-gradient(180deg,#0ea5e9,var(--blue));box-shadow:0 8px 22px -10px rgba(56,189,248,.8),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .3s var(--ease),box-shadow .3s var(--ease),background .3s,opacity .3s;text-decoration:none;white-space:nowrap}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px -10px rgba(56,189,248,.95),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.ghost{background:rgba(56,189,248,.06);box-shadow:inset 0 0 0 1px var(--line2);color:var(--ink)}
+.btn.ghost:hover{background:rgba(56,189,248,.15)}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.seg{display:inline-flex;padding:4px;border-radius:13px;background:rgba(2,6,23,.6);border:1px solid var(--line);gap:4px;flex-wrap:wrap}
+.seg button{font:inherit;font-weight:700;font-size:14px;color:var(--mute);background:none;border:0;min-height:40px;padding:0 14px;border-radius:9px;cursor:pointer;transition:background .35s var(--ease),color .35s,box-shadow .35s}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--blue);color:#fff;box-shadow:0 6px 18px -8px var(--sky)}
+.inp{font:inherit;font-size:16px;font-weight:700;color:var(--ink);background:rgba(2,6,23,.6);border:1px solid var(--line2);border-radius:12px;min-height:44px;padding:0 10px;width:100%;direction:ltr;text-align:center;transition:border-color .25s,box-shadow .25s}
+.inp:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 4px rgba(56,189,248,.18)}
+.inp:disabled{opacity:.6}
+.f{display:grid;gap:6px;font-size:14px;color:var(--mute);font-weight:600}
+input[type=range]{accent-color:var(--sky);width:100%;direction:ltr;height:28px;cursor:pointer}
+input[type=checkbox]{accent-color:var(--sky);width:20px;height:20px;flex:none;cursor:pointer}
+.chk{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;min-height:44px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1 1 120px}
+.m{direction:ltr;unicode-bidi:isolate;display:inline-block;font-weight:700;white-space:nowrap}
+.mute{color:var(--mute)}
+/* layout */
+.wrap{max-width:1240px;margin:auto}
+.band{padding:clamp(44px,6vw,84px) max(4vw,14px)}
+.band+.band{border-top:1px solid rgba(56,189,248,.07)}
+.sh{display:flex;gap:16px;align-items:flex-start;margin-bottom:24px}
+.sh .ic{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(160deg,rgba(56,189,248,.18),rgba(29,78,216,.12));border:1px solid var(--line2);flex:none;color:var(--sky);box-shadow:0 10px 30px -14px var(--sky)}
+h2{font-size:clamp(26px,3.3vw,38px);line-height:1.2;margin:0 0 6px;font-weight:800;text-wrap:balance}
+html[lang=en] h2{line-height:1.12;letter-spacing:-.01em}
+.sh p{margin:0;color:var(--mute);max-width:70ch}
+h3{font-size:19px;margin:0 0 12px;font-weight:800}
+.grid2{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:18px;align-items:start}
+.grid2.eq{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.stack{display:grid;gap:18px}
+@media(max-width:880px){.grid2,.grid2.eq{grid-template-columns:minmax(0,1fr)}}
+.card{background:linear-gradient(180deg,rgba(17,24,39,.8),rgba(11,17,32,.64));border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 24px 60px -34px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.04);padding:clamp(16px,2.2vw,24px);transition:border-color .4s var(--ease),box-shadow .4s var(--ease)}
+.card:hover{border-color:rgba(56,189,248,.28);box-shadow:0 24px 60px -30px rgba(2,132,199,.45),inset 0 1px 0 rgba(255,255,255,.05)}
+.ctl{display:grid;gap:16px}
+.q{font-size:18px;font-weight:700;margin:10px 0 0;text-align:center;min-height:1.7em}
+/* svg */
+.fig svg{width:100%;height:auto;display:block;direction:ltr;overflow:visible}
+svg text{font-family:inherit;fill:var(--ink)}
+.tri{fill:rgba(56,189,248,.09);stroke:var(--sky);stroke-width:2.6;stroke-linejoin:round}
+.ln{stroke:var(--sky);stroke-width:2.6;stroke-linecap:round;fill:none}
+.ln2{stroke:#e2e8f0;stroke-width:2.4;stroke-linecap:round;fill:none}
+.dash{stroke:rgba(248,250,252,.5);stroke-width:1.6;stroke-dasharray:5 5;fill:none}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.05s var(--ease) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.arc{fill:none;stroke:#7dd3fc;stroke-width:2}
+.arc.hl{stroke:var(--amber)}
+.sq{fill:none;stroke:var(--amber);stroke-width:2}
+.tick{stroke:#fff;stroke-width:2.2;stroke-linecap:round}
+.vl{font-weight:800;font-size:18px}
+.al{font-size:15px;font-weight:700;fill:#e0f2fe;paint-order:stroke;stroke:#0B1120;stroke-width:4px;stroke-linejoin:round}
+.al.qq{fill:var(--amber)}
+.sl{font-size:13px;font-weight:600;fill:#94a3b8}
+.pop{opacity:0;animation:pop .6s var(--ease) forwards;animation-delay:var(--d,.55s)}
+@keyframes pop{to{opacity:1}}
+.dot{fill:var(--sky);stroke:#fff;stroke-width:2}
+.gl{stroke:rgba(56,189,248,.09);stroke-width:1}
+.ax{stroke:rgba(248,250,252,.5);stroke-width:1.4}
+.axl{font-size:11px;fill:#7b8ba3}
+/* stats + options */
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{flex:1 1 90px;padding:10px 14px;border-radius:12px;background:rgba(2,6,23,.5);border:1px solid var(--line)}
+.stat span{display:block;color:var(--mute);font-size:13px;font-weight:600}
+.stat b{font-size:26px;font-weight:800;display:inline-block;line-height:1.2}
+.bump{animation:bump .55s var(--ease)}
+@keyframes bump{40%{transform:scale(1.28);color:var(--sky)}}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.opt{font:inherit;font-weight:700;font-size:15px;color:var(--ink);background:rgba(2,6,23,.5);border:1px solid var(--line);border-radius:12px;min-height:50px;padding:8px 12px;cursor:pointer;transition:transform .3s var(--ease),border-color .3s,background .3s;line-height:1.35}
+.opt:hover:not(:disabled){border-color:var(--sky);background:rgba(56,189,248,.1);transform:translateY(-2px)}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--ok);background:rgba(52,211,153,.15)}
+.opt.bad{border-color:var(--bad);background:rgba(248,113,113,.15)}
+.opt small{display:block;color:var(--mute);font-weight:600;font-size:13px}
+.fb{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .5s var(--ease),opacity .5s var(--ease)}
+.fb.show{grid-template-rows:1fr;opacity:1}
+.fb>div{overflow:hidden}
+.box{padding:12px 14px;border-radius:12px;border:1px solid var(--line2);background:rgba(56,189,248,.07)}
+.box b{display:block;font-size:16px}
+.box p{margin:4px 0 0;color:#dbe4f0}
+.fb.ok .box{border-color:rgba(52,211,153,.55);background:rgba(52,211,153,.1)}
+.fb.ok .box b{color:var(--ok)}
+.fb.bad .box{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1)}
+.fb.bad .box b{color:var(--bad)}
+.err{color:#fecaca;background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.45);border-radius:12px;padding:10px 14px;font-weight:600}
+.steps{margin:0;padding-inline-start:22px;display:grid;gap:6px}
+.steps li{opacity:0;transform:translateY(8px);animation:rise .55s var(--ease) forwards;animation-delay:calc(var(--i)*110ms)}
+@keyframes rise{to{opacity:1;transform:none}}
+/* analysis */
+.ana{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}
+.kv{padding:10px 12px;border-radius:12px;background:rgba(2,6,23,.5);border:1px solid var(--line)}
+.kv span{display:block;color:var(--mute);font-size:13px;font-weight:600}
+.kv b{font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:14px;font-weight:700;color:var(--ink);padding:6px 12px;min-height:36px;border-radius:999px;border:1px solid var(--line);background:rgba(2,6,23,.5);cursor:pointer;transition:border-color .3s,background .3s,transform .3s var(--ease)}
+.chip:hover{border-color:var(--sky);transform:translateY(-1px)}
+.chip.on{background:rgba(56,189,248,.18);border-color:var(--sky)}
+.okc{color:var(--ok)}.badc{color:var(--bad)}
+/* parallel */
+.wg{cursor:pointer;transition:fill .4s var(--ease),fill-opacity .4s var(--ease);stroke:rgba(56,189,248,.3);stroke-width:1}
+.wn{font-size:15px;font-weight:800;pointer-events:none}
+.rels{display:grid;gap:6px}
+.relrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;border-radius:10px;background:rgba(2,6,23,.45);border-inline-start:3px solid var(--c);animation:rise .45s var(--ease) both}
+.relrow i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px}
+.legend .chip{border-inline-start:3px solid var(--c)}
+/* calc */
+.screen{padding:14px 16px;border-radius:14px;background:linear-gradient(180deg,#020617,#0b1222);border:1px solid var(--line2);direction:ltr;text-align:right;min-height:104px;box-shadow:inset 0 0 30px rgba(2,132,199,.12)}
+.screen .ex{color:var(--mute);font-size:19px;min-height:30px;overflow-wrap:anywhere;font-weight:600}
+.screen .rs{font-size:clamp(30px,5vw,42px);font-weight:800;line-height:1.2;overflow-wrap:anywhere;transition:color .3s}
+.keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;direction:ltr;margin-top:12px}
+.k{font:inherit;font-weight:700;font-size:18px;min-height:52px;border-radius:12px;border:1px solid var(--line);background:rgba(17,24,39,.85);color:var(--ink);cursor:pointer;transition:transform .15s var(--ease),background .25s,border-color .25s;padding:0}
+.k:hover{background:rgba(56,189,248,.13);border-color:var(--line2)}
+.k:active{transform:scale(.94)}
+.k.op{color:var(--sky);font-size:20px}.k.fn{font-size:15px;color:#bae6fd}
+.k.eq{background:linear-gradient(180deg,#0ea5e9,var(--blue));border:0;color:#fff;font-size:22px}
+.k.cl{color:#fca5a5}.k.w2{grid-column:span 2}
+.hist{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;direction:ltr}
+.mini .res{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(56,189,248,.07);border:1px solid var(--line)}
+@media(max-width:420px){.k{font-size:15px;min-height:48px}.k.fn{font-size:13px}.keys{gap:6px}}
+/* hero */
+.hero{padding:clamp(36px,6vw,80px) max(4vw,14px) clamp(30px,4vw,60px)}
+.hero-in{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:880px){.hero-in{grid-template-columns:minmax(0,1fr)}}
+h1{font-size:clamp(34px,5.4vw,62px);line-height:1.12;margin:0 0 18px;font-weight:800;text-wrap:balance}
+html[lang=ar] h1{line-height:1.3}
+h1 .hl{background:linear-gradient(90deg,var(--sky),#93c5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(16px,1.6vw,18px);color:#cbd5e1;max-width:58ch;margin:0 0 24px}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.credit{display:flex;gap:18px;align-items:center;margin-top:28px}
+.logo{flex:none;width:118px;background:#fff;border-radius:14px;padding:8px 10px;box-shadow:0 14px 34px -14px rgba(56,189,248,.65)}
+.logo img{display:block;width:100%;height:auto}
+.credit dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:15px}
+.credit dt{color:var(--mute);font-weight:600}.credit dd{margin:0;font-weight:800}
+@media(max-width:480px){.credit{flex-direction:column;align-items:flex-start}}
+.hviz{position:relative}
+.hviz svg{width:100%;height:auto;display:block;direction:ltr}
+.orb{transform-origin:260px 220px;animation:spin 36s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pulse{animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{50%{r:9;opacity:.55}}
+.float{position:absolute;padding:8px 14px;border-radius:12px;background:rgba(11,17,32,.78);border:1px solid var(--line2);font-weight:700;font-size:15px;direction:ltr;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:flo 6s ease-in-out infinite;white-space:nowrap;box-shadow:0 10px 30px -14px var(--sky)}
+@keyframes flo{50%{transform:translateY(-10px)}}
+/* text motion */
+.w{display:inline-block;opacity:0;transform:translateY(.5em);filter:blur(8px);transition:opacity .85s var(--ease),transform .85s var(--ease),filter .85s var(--ease);transition-delay:calc(var(--i)*75ms)}
+.in .w{opacity:1;transform:none;filter:none}
+.rv{opacity:0;transform:translateY(26px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.rv.in{opacity:1;transform:none}
+main,.top-in{transition:opacity .32s var(--ease),transform .32s var(--ease),filter .32s var(--ease)}
+.sw main,.sw .top-in{opacity:0;transform:translateY(8px);filter:blur(4px)}
+/* modal */
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(2,6,23,.66);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:opacity .4s var(--ease),visibility .4s}
+.modal.open{opacity:1;visibility:visible}
+.mbox{width:min(920px,100%);max-height:min(86vh,920px);overflow:auto;transform:translateY(24px) scale(.97);transition:transform .5s var(--ease)}
+.modal.open .mbox{transform:none}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.mhead h2{margin:0;font-size:clamp(22px,3vw,30px)}
+.rgrp{margin-top:18px}
+.rgrp h3{color:var(--sky);font-size:16px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.rule{padding:12px 14px;border-radius:12px;background:rgba(2,6,23,.5);border:1px solid var(--line)}
+.rule b{display:block;font-size:15px}
+.rule .fm{color:#bae6fd;font-weight:700;direction:ltr;unicode-bidi:isolate;display:block;margin-top:4px}
+.rule.n{opacity:0;transform:translateY(10px);transition:opacity .5s var(--ease),transform .5s var(--ease);transition-delay:calc(var(--i)*35ms)}
+.modal.open .rule.n{opacity:1;transform:none}
+footer{padding:36px max(4vw,14px) 48px;border-top:1px solid var(--line);color:var(--mute);text-align:center}
+footer b{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv,.w,.rule.n,.steps li,.pop{opacity:1!important;transform:none!important;filter:none!important}.draw{stroke-dashoffset:0}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="top-in">
+  <a class="brand" href="#top" aria-label="home">
+   <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="url(#bg1)"/><defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0284C7"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient></defs><path d="M9 30 L31 30 L20 10 Z" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M14.5 30 A5.5 5.5 0 0 0 12 25.3" fill="none" stroke="#7dd3fc" stroke-width="2"/><circle cx="20" cy="10" r="2.4" fill="#fff"/></svg>
+   <span><b data-i18n="brand"></b><small data-i18n="brandSub"></small></span>
+  </a>
+  <nav class="nav" id="nav">
+   <a href="#classify" data-i18n="n1"></a><a href="#builder" data-i18n="n2"></a><a href="#solve" data-i18n="n3"></a><a href="#parallel" data-i18n="n4"></a><a href="#congruence" data-i18n="n5"></a><a href="#calculator" data-i18n="n6"></a>
+  </nav>
+  <div class="acts">
+   <button class="btn ghost" id="lawsBtn" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h6M8 11h5"/></svg><span class="lawtxt" data-i18n="laws"></span></button>
+   <button class="btn" id="langBtn" type="button" aria-label="Language"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><span id="langLbl"></span></button>
+  </div>
+ </div>
+</header>
+
+<main id="top">
+<section class="hero">
+ <div class="hero-in">
+  <div id="heroTxt">
+   <h1><span class="words" data-i18n="heroT"></span> <span class="hl words" data-i18n="heroT2"></span></h1>
+   <p class="lead rv" data-i18n="heroP"></p>
+   <div class="cta rv"><a class="btn" href="#classify" data-i18n="heroGo"></a><button class="btn ghost" type="button" id="lawsBtn2" data-i18n="laws"></button></div>
+   <div class="credit card rv">
+    <div class="logo"><img src="data:image/webp;base64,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" alt="شعار مدارس رواد الخليج"></div>
+    <dl>
+     <dt data-i18n="madeBy"></dt><dd data-i18n="student"></dd>
+     <dt data-i18n="gradeK"></dt><dd data-i18n="grade"></dd>
+     <dt data-i18n="schoolK"></dt><dd data-i18n="school"></dd>
+     <dt data-i18n="supK"></dt><dd data-i18n="teacher"></dd>
+    </dl>
+   </div>
+  </div>
+  <div class="hviz rv" aria-hidden="true">
+   <svg viewBox="0 0 520 440">
+    <defs>
+     <linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38BDF8" stop-opacity=".32"/><stop offset="1" stop-color="#1D4ED8" stop-opacity=".08"/></linearGradient>
+     <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#0284C7" stop-opacity=".35"/><stop offset="1" stop-color="#0284C7" stop-opacity="0"/></radialGradient>
+    </defs>
+    <circle cx="260" cy="220" r="215" fill="url(#glow)"/>
+    <circle cx="260" cy="220" r="192" fill="none" stroke="rgba(56,189,248,.22)" stroke-dasharray="3 9"/>
+    <g class="orb"><circle cx="260" cy="28" r="6" fill="#38BDF8"/><circle cx="452" cy="220" r="4" fill="#F8FAFC"/></g>
+    <path d="M20 372 H500 M20 96 H500" stroke="rgba(248,250,252,.14)" stroke-width="1.5"/>
+    <path class="draw" pathLength="1" d="M96 360 L420 360 L262 96 Z" fill="url(#hg)" stroke="#38BDF8" stroke-width="3" stroke-linejoin="round"/>
+    <path class="draw" pathLength="1" d="M420 360 L500 360" stroke="#F8FAFC" stroke-width="2.4" stroke-dasharray="1" style="animation-delay:.9s"/>
+    <path class="pop" style="--d:1.1s" d="M136 360 A40 40 0 0 0 117 325" fill="none" stroke="#7dd3fc" stroke-width="2.4"/>
+    <path class="pop" style="--d:1.25s" d="M386 360 A34 34 0 0 1 403 331" fill="none" stroke="#7dd3fc" stroke-width="2.4"/>
+    <path class="pop" style="--d:1.4s" d="M245 125 A34 34 0 0 0 279 125" fill="none" stroke="#7dd3fc" stroke-width="2.4"/>
+    <path class="pop" style="--d:1.6s" d="M470 360 A50 50 0 0 0 445 318" fill="none" stroke="#fbbf24" stroke-width="2.6"/>
+    <text class="pop" style="--d:1.3s" x="150" y="345" font-size="20" font-weight="800">α</text>
+    <text class="pop" style="--d:1.4s" x="358" y="345" font-size="20" font-weight="800">β</text>
+    <text class="pop" style="--d:1.5s" x="254" y="160" font-size="20" font-weight="800">γ</text>
+    <text class="pop" style="--d:1.7s" x="470" y="330" font-size="18" font-weight="800" fill="#fbbf24">α+β</text>
+    <circle class="pulse" cx="96" cy="360" r="6" fill="#38BDF8"/><circle class="pulse" cx="420" cy="360" r="6" fill="#38BDF8" style="animation-delay:.6s"/><circle class="pulse" cx="262" cy="96" r="6" fill="#38BDF8" style="animation-delay:1.2s"/>
+   </svg>
+   <div class="float" style="top:6%;left:2%">α + β + γ = 180°</div>
+   <div class="float" style="top:44%;right:0;animation-delay:1.5s">m = Δy / Δx</div>
+   <div class="float" style="bottom:2%;left:14%;animation-delay:3s">a² + b² = c²</div>
+  </div>
+ </div>
+</section>
+
+<!-- 1 -->
+<section class="band" id="classify">
+ <div class="wrap">
+  <div class="sh rv"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 20h18L12 4z"/><path d="M7 20a4 4 0 0 0-1.6-3.2"/></svg></div><div><h2 class="words" data-i18n="s1t"></h2><p data-i18n="s1d"></p></div></div>
+  <div class="grid2">
+   <div class="card fig rv"><svg id="c-svg" viewBox="0 0 440 320"></svg><p class="q" id="c-q"></p></div>
+   <div class="card ctl rv">
+    <div class="seg" id="c-mode"><button type="button" data-m="c" data-i18n="m1a"></button><button type="button" data-m="e" data-i18n="m1b"></button></div>
+    <div class="stats">
+     <div class="stat"><span data-i18n="score"></span><b id="c-score">0</b></div>
+     <div class="stat"><span data-i18n="streak"></span><b id="c-streak">0</b></div>
+     <div class="stat"><span data-i18n="best"></span><b id="c-best">0</b></div>
+    </div>
+    <div class="opts" id="c-opts"></div>
+    <div id="c-inp" class="row"><label class="f"><span data-i18n="ansDeg"></span><input class="inp" id="c-val" type="number" inputmode="decimal"></label><button class="btn" id="c-chk" type="button" data-i18n="check" style="flex:0 1 auto"></button></div>
+    <div class="fb" id="c-fb"><div></div></div>
+    <button class="btn ghost" id="c-new" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg><span data-i18n="newTri"></span></button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 2 -->
+<section class="band" id="builder">
+ <div class="wrap">
+  <div class="sh rv"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v3M5 20l7-14 7 14M8 14h8"/><circle cx="12" cy="6" r="1.6"/></svg></div><div><h2 class="words" data-i18n="s2t"></h2><p data-i18n="s2d"></p></div></div>
+  <div class="grid2">
+   <div class="card fig rv"><svg id="b-svg" viewBox="0 0 440 320"></svg><div id="b-err" class="err" hidden></div><div class="ana" id="b-ana"></div></div>
+   <div class="stack">
+    <div class="card ctl rv">
+     <h3 data-i18n="enterAngles"></h3>
+     <div id="b-inputs" class="ctl"></div>
+     <label class="chk"><input type="checkbox" id="b-auto" checked><span data-i18n="auto"></span></label>
+     <div><div class="f" style="margin-bottom:8px" data-i18n="presets"></div><div class="chips" id="b-pre"></div></div>
+    </div>
+    <div class="card ctl rv">
+     <h3 data-i18n="ineqT"></h3>
+     <p class="mute" style="margin:-6px 0 0" data-i18n="ineqD"></p>
+     <div class="row"><label class="f"><span data-i18n="side1"></span><input class="inp" id="q1" type="number" value="5"></label><label class="f"><span data-i18n="side2"></span><input class="inp" id="q2" type="number" value="7"></label><label class="f"><span data-i18n="side3"></span><input class="inp" id="q3" type="number" value="13"></label></div>
+     <div id="q-out"></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 3 -->
+<section class="band" id="solve">
+ <div class="wrap">
+  <div class="sh rv"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 6l8 12M13 6L5 18M16 12h5M18.5 9.5v5"/></svg></div><div><h2 class="words" data-i18n="s3t"></h2><p data-i18n="s3d"></p></div></div>
+  <div class="grid2">
+   <div class="card fig rv"><svg id="x-svg" viewBox="0 0 440 320"></svg><p class="q" id="x-q"></p></div>
+   <div class="card ctl rv">
+    <div class="seg" id="x-lvl"><button type="button" data-l="easy" data-i18n="easy"></button><button type="button" data-l="medium" data-i18n="medium"></button><button type="button" data-l="adv" data-i18n="adv"></button></div>
+    <div class="stats"><div class="stat"><span data-i18n="right"></span><b id="x-ok">0</b></div><div class="stat"><span data-i18n="tries"></span><b id="x-tr">0</b></div></div>
+    <div class="row">
+     <label class="f"><span id="x-lx"></span><input class="inp" id="x-x" type="number" inputmode="decimal"></label>
+     <label class="f" id="x-angW"><span id="x-la"></span><input class="inp" id="x-a" type="number" inputmode="decimal"></label>
+    </div>
+    <div class="row"><button class="btn" id="x-chk" type="button" data-i18n="check"></button><button class="btn ghost" id="x-steps" type="button"></button></div>
+    <div class="fb" id="x-fb"><div></div></div>
+    <div class="fb" id="x-sol"><div></div></div>
+    <button class="btn ghost" id="x-new" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg><span data-i18n="newQ"></span></button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 4 -->
+<section class="band" id="parallel">
+ <div class="wrap">
+  <div class="sh rv"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8h20M2 16h20M16 3L8 21"/></svg></div><div><h2 class="words" data-i18n="s4t"></h2><p data-i18n="s4d"></p></div></div>
+  <div class="grid2">
+   <div class="card fig rv"><svg id="p-svg" viewBox="0 0 480 330"></svg><div class="chips" id="p-ms" style="justify-content:center;margin-top:10px"></div></div>
+   <div class="card ctl rv">
+    <div class="seg" id="p-mode"><button type="button" data-m="x" data-i18n="explore"></button><button type="button" data-m="t" data-i18n="quiz"></button></div>
+    <div id="p-exp" class="ctl">
+     <label class="f"><span><span data-i18n="tAngle"></span> <b class="m" id="p-thv"></b></span><input type="range" id="p-th" min="30" max="150" value="65"></label>
+     <label class="chk"><input type="checkbox" id="p-show" checked><span data-i18n="showM"></span></label>
+     <div><div class="f" style="margin-bottom:8px" data-i18n="relTypes"></div><div class="legend" id="p-leg"></div></div>
+     <div id="p-info"></div>
+    </div>
+    <div id="p-test" class="ctl" hidden>
+     <div class="stats"><div class="stat"><span data-i18n="right"></span><b id="p-ok">0</b></div><div class="stat"><span data-i18n="tries"></span><b id="p-tr">0</b></div></div>
+     <p class="q" id="p-q" style="text-align:start;margin:0"></p>
+     <div class="row"><label class="f"><span data-i18n="ansDeg"></span><input class="inp" id="p-val" type="number" inputmode="decimal"></label><button class="btn" id="p-chk" type="button" data-i18n="check" style="flex:0 1 auto"></button></div>
+     <div class="fb" id="p-fb"><div></div></div>
+     <button class="btn ghost" id="p-new" type="button" data-i18n="newQ"></button>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 5 -->
+<section class="band" id="congruence">
+ <div class="wrap">
+  <div class="sh rv"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 19h8L6 8zM14 19h8L18 8z"/><path d="M4 13.5l1.4.6M16 13.5l1.4.6"/></svg></div><div><h2 class="words" data-i18n="s5t"></h2><p data-i18n="s5d"></p></div></div>
+  <div class="grid2 eq">
+   <div class="card ctl rv">
+    <h3 data-i18n="congT"></h3>
+    <div class="fig"><svg id="g-svg" viewBox="0 0 560 270"></svg></div>
+    <p class="q" style="margin:0" data-i18n="congQ"></p>
+    <div class="stats"><div class="stat"><span data-i18n="right"></span><b id="g-ok">0</b></div><div class="stat"><span data-i18n="tries"></span><b id="g-tr">0</b></div></div>
+    <div class="opts" id="g-opts"></div>
+    <div class="fb" id="g-fb"><div></div></div>
+    <button class="btn ghost" id="g-new" type="button" data-i18n="newPair"></button>
+   </div>
+   <div class="card ctl rv">
+    <h3 data-i18n="slopeT"></h3>
+    <div class="fig"><svg id="s-svg" viewBox="0 0 360 360" style="cursor:crosshair;max-width:430px;margin:auto"></svg></div>
+    <p class="mute" style="margin:0;text-align:center;font-size:14px" data-i18n="clickHint"></p>
+    <div class="row">
+     <label class="f"><span id="s-l1"></span><input class="inp" id="sx1" type="number" value="-3"></label><label class="f"><span id="s-l2"></span><input class="inp" id="sy1" type="number" value="-2"></label>
+     <label class="f"><span id="s-l3"></span><input class="inp" id="sx2" type="number" value="4"></label><label class="f"><span id="s-l4"></span><input class="inp" id="sy2" type="number" value="3"></label>
+    </div>
+    <div id="s-out" class="ana" style="margin:0"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 6 -->
+<section class="band" id="calculator">
+ <div class="wrap">
+  <div class="sh rv"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="2.5" width="16" height="19" rx="3"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg></div><div><h2 class="words" data-i18n="s6t"></h2><p data-i18n="s6d"></p></div></div>
+  <div class="grid2">
+   <div class="card rv" id="calc" tabindex="0">
+    <div class="screen"><div class="ex" id="k-ex"></div><div class="rs" id="k-rs">0</div></div>
+    <div class="keys" id="keys"></div>
+    <div class="hist" id="k-hist"></div>
+   </div>
+   <div class="stack">
+    <div class="card mini ctl rv">
+     <h3 data-i18n="distT"></h3>
+     <div class="row"><label class="f"><span id="d-l1"></span><input class="inp" id="dx1" type="number" value="1"></label><label class="f"><span id="d-l2"></span><input class="inp" id="dy1" type="number" value="2"></label><label class="f"><span id="d-l3"></span><input class="inp" id="dx2" type="number" value="7"></label><label class="f"><span id="d-l4"></span><input class="inp" id="dy2" type="number" value="10"></label></div>
+     <div class="res" id="d-out"></div>
+    </div>
+    <div class="card mini ctl rv">
+     <h3 data-i18n="pyT"></h3>
+     <div class="seg" id="py-mode"><button type="button" data-m="h" data-i18n="pyH"></button><button type="button" data-m="l" data-i18n="pyL"></button></div>
+     <div class="row"><label class="f"><span id="py-l1"></span><input class="inp" id="py1" type="number" value="3"></label><label class="f"><span id="py-l2"></span><input class="inp" id="py2" type="number" value="4"></label></div>
+     <div class="res" id="py-out"></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer><div class="wrap"><p style="margin:0 0 4px"><span data-i18n="fMade"></span> <b data-i18n="student"></b> · <span data-i18n="grade"></span> · <span data-i18n="school"></span></p><p style="margin:0"><span data-i18n="supK"></span>: <b data-i18n="teacher"></b> · 2026</p></div></footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+ <div class="mbox card">
+  <div class="mhead"><h2 id="mt" data-i18n="laws"></h2><button class="btn ghost" id="mclose" type="button" aria-label="close">✕</button></div>
+  <div id="rules"></div>
+ </div>
+</div>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rad=d=>d*Math.PI/180;
+const fx=(n,d=2)=>{const v=+(+n).toFixed(d);return String(Object.is(v,-0)?0:v)};
+const f1=n=>n.toFixed(1);
+const pt=p=>f1(p[0])+','+f1(p[1]);
+const store={get(k,d){try{const v=localStorage.getItem('geo_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('geo_'+k,JSON.stringify(v))}catch(e){}}};
+let lang=store.get('lang','ar');if(lang!=='ar'&&lang!=='en')lang='ar';
+const T=(a,e)=>lang==='ar'?a:e;
+const X=()=>T('س','x');
+const M=s=>`<span class="m">${s}</span>`;
+const VL=()=>T(['أ','ب','ج'],['A','B','C']);
+const VL2=()=>T(['د','هـ','و'],['D','E','F']);
+
+const L={ar:{brand:'مختبر الهندسة',brandSub:'رياضيات أول ثانوي · مسارات',laws:'ملخص القوانين',n1:'تصنيف المثلثات',n2:'منشئ المثلثات',n3:'أوجد س',n4:'التوازي والقاطع',n5:'التطابق والميل',n6:'الآلة الحاسبة',
+heroT:'مختبر الهندسة التفاعلي',heroT2:'لرياضيات أول ثانوي',heroP:'ستّ أدوات تفاعلية تغطي دروس الفصل الدراسي الأول في منهج مسارات: تصنيف المثلثات، الزاوية الخارجية، إيجاد المجهول، التوازي والتعامد، تطابق المثلثات، والميل. كل شكل يُرسم بنسبه الرياضية الحقيقية.',heroGo:'ابدأ التحدّي',
+madeBy:'إعداد الطالب',student:'أحمد العامر',gradeK:'الصف',grade:'الأول الثانوي',schoolK:'المدرسة',school:'مدارس رواد الخليج',supK:'إشراف المعلم',teacher:'محمد حامد',fMade:'تصميم وتنفيذ الطالب',
+s1t:'تحدّي تصنيف المثلثات والزاوية الخارجية',s1d:'مثلثات عشوائية مرسومة بزواياها الحقيقية. صنّف المثلث، أو طبّق نظرية الزاوية الخارجية، واجمع النقاط.',m1a:'تصنيف المثلث',m1b:'الزاوية الخارجية',score:'النقاط',streak:'السلسلة',best:'أفضل سلسلة',newTri:'مثلث جديد',ansDeg:'إجابتك (بالدرجات)',check:'تحقّق',
+s2t:'منشئ ومحلل المثلثات',s2d:'أدخل زاويتين أو ثلاثاً، وسيُرسم المثلث فوراً على الشبكة مع تحليل كامل لنوعه وأضلاعه.',enterAngles:'قياسات الزوايا',auto:'احسب الزاوية الثالثة تلقائياً',presets:'أمثلة سريعة',ineqT:'متباينة المثلث',ineqD:'هل تكوّن هذه الأطوال الثلاثة مثلثاً؟',side1:'الضلع الأول',side2:'الضلع الثاني',side3:'الضلع الثالث',
+s3t:'أوجد قيمة المجهول س',s3d:'مسائل متدرجة من المنهج: من زاوية مجهولة في مثلث إلى معادلات جبرية على الزوايا، مع خطوات الحل كاملة.',easy:'سهل',medium:'متوسط',adv:'متقدم',right:'إجابات صحيحة',tries:'محاولات',newQ:'سؤال جديد',
+s4t:'معمل المستقيمات المتوازية والقاطع',s4d:'مستقيمان متوازيان يقطعهما قاطع فتتكوّن ثماني زوايا. اضغط على أي زاوية لترى علاقاتها، أو اختبر نفسك.',explore:'استكشاف',quiz:'اختبار',tAngle:'زاوية القاطع:',showM:'إظهار القياسات',relTypes:'أنواع الزوايا',
+s5t:'تطابق المثلثات وميل المستقيم',s5d:'حدّد حالة التطابق من العلامات المرسومة، واستكشف ميل المستقيم بين نقطتين على المستوى الإحداثي.',congT:'حالة تطابق المثلثين',congQ:'ما الحالة التي تثبت تطابق المثلثين؟',newPair:'مثلثان جديدان',slopeT:'حاسبة ومستكشف الميل',clickHint:'اضغط على المستوى لتحديد النقطتين بالتناوب',
+s6t:'الآلة الحاسبة العلمية والهندسية',s6d:'آلة حاسبة تدعم الأسس والجذور وπ والدوال المثلثية بالدرجات، مع حاسبات سريعة للمسافة ونقطة المنتصف وفيثاغورس. تعمل بلوحة المفاتيح أيضاً.',distT:'المسافة ونقطة المنتصف',pyT:'نظرية فيثاغورس',pyH:'أوجد الوتر',pyL:'أوجد ضلع القائمة'},
+en:{brand:'Geometry Lab',brandSub:'Grade 10 Math · Musarat',laws:'Rules summary',n1:'Classify',n2:'Builder',n3:'Solve for x',n4:'Parallel lines',n5:'Congruence & slope',n6:'Calculator',
+heroT:'The interactive geometry lab',heroT2:'for first-year secondary math',heroP:'Six interactive tools covering the first-semester Musarat curriculum: triangle classification, exterior angles, solving for unknowns, parallel and perpendicular lines, triangle congruence and slope. Every shape is drawn with its true proportions.',heroGo:'Start the challenge',
+madeBy:'Made by student',student:'Ahmed Al-Amer',gradeK:'Grade',grade:'First secondary (Grade 10)',schoolK:'School',school:'Rowad Al-Khaleej Schools',supK:'Supervised by',teacher:'Mr. Mohammed Hamed',fMade:'Designed and built by student',
+s1t:'Triangle classification & exterior angle challenge',s1d:'Random triangles drawn with their real angles. Classify them, or apply the exterior angle theorem, and build your score.',m1a:'Classify',m1b:'Exterior angle',score:'Score',streak:'Streak',best:'Best streak',newTri:'New triangle',ansDeg:'Your answer (degrees)',check:'Check',
+s2t:'Triangle builder & analyzer',s2d:'Enter two or three angles and the triangle is drawn instantly on the grid, with a full analysis of its type and sides.',enterAngles:'Angle measures',auto:'Calculate the third angle automatically',presets:'Quick examples',ineqT:'Triangle inequality',ineqD:'Can these three lengths form a triangle?',side1:'Side 1',side2:'Side 2',side3:'Side 3',
+s3t:'Find the unknown x',s3d:'Graded problems from the curriculum: from a missing angle in a triangle to algebraic angle equations, with full worked solutions.',easy:'Easy',medium:'Medium',adv:'Advanced',right:'Correct',tries:'Attempts',newQ:'New question',
+s4t:'Parallel lines & transversal lab',s4d:'Two parallel lines cut by a transversal form eight angles. Tap any angle to see how it relates to the others, or quiz yourself.',explore:'Explore',quiz:'Quiz',tAngle:'Transversal angle:',showM:'Show measures',relTypes:'Angle pairs',
+s5t:'Triangle congruence & slope',s5d:'Identify the congruence case from the markings, and explore the slope of a line through two points on the coordinate plane.',congT:'Which congruence case?',congQ:'Which case proves the triangles congruent?',newPair:'New pair',slopeT:'Slope calculator & explorer',clickHint:'Tap the plane to place the two points in turn',
+s6t:'Scientific & geometry calculator',s6d:'Powers, roots, π and trig functions in degrees, plus quick calculators for distance, midpoint and Pythagoras. Works with your keyboard too.',distT:'Distance & midpoint',pyT:'Pythagorean theorem',pyH:'Find the hypotenuse',pyL:'Find a leg'}};
+
+/* ---------- geometry helpers ---------- */
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]];
+const len=v=>Math.hypot(v[0],v[1]);
+const unit=(a,b)=>{const v=sub(b,a),l=len(v)||1;return [v[0]/l,v[1]/l]};
+const cen=P=>[(P[0][0]+P[1][0]+P[2][0])/3,(P[0][1]+P[1][1]+P[2][1])/3];
+const oth=i=>[0,1,2].filter(k=>k!==i);
+function triUnit(a,b,rot,flip){const c=180-a-b,s=Math.sin(rad(b))/Math.sin(rad(c));let P=[[0,0],[1,0],[s*Math.cos(rad(a)),s*Math.sin(rad(a))]];const C=cen(P),co=Math.cos(rad(rot)),si=Math.sin(rad(rot));P=P.map(([x,y])=>[(x-C[0])*co-(y-C[1])*si,(x-C[0])*si+(y-C[1])*co]);if(flip)P=P.map(([x,y])=>[-x,y]);return P}
+function fit(pts,b){const xs=pts.map(p=>p[0]),ys=pts.map(p=>-p[1]);const mnx=Math.min(...xs),mxx=Math.max(...xs),mny=Math.min(...ys),mxy=Math.max(...ys);const s=Math.min((b.w-2*b.pad)/((mxx-mnx)||1),(b.h-2*b.pad)/((mxy-mny)||1));const ox=b.x+(b.w-(mxx-mnx)*s)/2-mnx*s,oy=b.y+(b.h-(mxy-mny)*s)/2-mny*s;return pts.map(p=>[p[0]*s+ox,-p[1]*s+oy])}
+function arcI(P,Q1,Q2,r){const a1=Math.atan2(Q1[1]-P[1],Q1[0]-P[0]),a2=Math.atan2(Q2[1]-P[1],Q2[0]-P[0]);let d=a2-a1;while(d>Math.PI)d-=2*Math.PI;while(d<=-Math.PI)d+=2*Math.PI;const s=[P[0]+r*Math.cos(a1),P[1]+r*Math.sin(a1)],e=[P[0]+r*Math.cos(a1+d),P[1]+r*Math.sin(a1+d)];return {d:`M${pt(s)} A${r} ${r} 0 0 ${d>0?1:0} ${pt(e)}`,mid:a1+d/2,deg:Math.abs(d)*180/Math.PI}}
+function sqP(P,Q1,Q2,s){const u=unit(P,Q1),v=unit(P,Q2);return `M${pt([P[0]+u[0]*s,P[1]+u[1]*s])} L${pt([P[0]+(u[0]+v[0])*s,P[1]+(u[1]+v[1])*s])} L${pt([P[0]+v[0]*s,P[1]+v[1]*s])}`}
+function amark(P,Q1,Q2,o={}){const r=o.r||26,n=o.n||1,d=o.d??.6,cls=o.cls||'arc';const a=arcI(P,Q1,Q2,r);let s='';
+ if(o.right??Math.abs(a.deg-90)<.6)s+=`<path class="sq pop" style="--d:${d}s" d="${sqP(P,Q1,Q2,15)}"/>`;
+ else for(let k=0;k<n;k++)s+=`<path class="${cls} pop" style="--d:${d}s" d="${arcI(P,Q1,Q2,r+k*5).d}"/>`;
+ if(o.lab!=null&&o.lab!==''){const rr=o.lr||Math.min(o.max||78,Math.max(r+22,20/Math.sin(rad(Math.max(a.deg,8))/2)));const p=[P[0]+rr*Math.cos(a.mid),P[1]+rr*Math.sin(a.mid)];s+=`<text class="al ${o.q?'qq':''} pop" style="--d:${d+.12}s" x="${f1(p[0])}" y="${f1(p[1])}" text-anchor="middle" dominant-baseline="central">${o.lab}</text>`}
+ return s}
+function ticks(P,Q,n){const m=[(P[0]+Q[0])/2,(P[1]+Q[1])/2],u=unit(P,Q),nv=[-u[1],u[0]];let s='';for(let i=0;i<n;i++){const o=(i-(n-1)/2)*6,c=[m[0]+u[0]*o,m[1]+u[1]*o];s+=`<line class="tick pop" style="--d:.8s" x1="${f1(c[0]-nv[0]*7)}" y1="${f1(c[1]-nv[1]*7)}" x2="${f1(c[0]+nv[0]*7)}" y2="${f1(c[1]+nv[1]*7)}"/>`}return s}
+function vlab(P,C,t,d=22){const u=unit(C,P);return `<text class="vl pop" style="--d:.3s" x="${f1(P[0]+u[0]*d)}" y="${f1(P[1]+u[1]*d)}" text-anchor="middle" dominant-baseline="central">${t}</text>`}
+const poly=P=>`<polygon class="tri draw" pathLength="1" points="${P.map(pt).join(' ')}"/>`;
+function grid(W,H,step){let s='';for(let x=step;x<W;x+=step)s+=`<line class="gl" x1="${x}" y1="0" x2="${x}" y2="${H}"/>`;for(let y=step;y<H;y+=step)s+=`<line class="gl" x1="0" y1="${y}" x2="${W}" y2="${y}"/>`;return s}
+const deg=v=>`${fx(v)}°`;
+
+/* feedback */
+function showFb(el,ok,title,body){el.className='fb show '+(ok===true?'ok':ok===false?'bad':'');el.firstElementChild.innerHTML=`<div class="box"><b>${title}</b>${body?`<p>${body}</p>`:''}</div>`}
+function hideFb(el){el.className='fb';}
+const okT=()=>pick(T(['إجابة صحيحة! أحسنت','رائع! إجابة صحيحة','ممتاز! استمر'],['Correct! Well done','Great — that is right','Excellent! Keep going']));
+const badT=()=>T('إجابة غير صحيحة','Not quite');
+function bump(el,v){el.textContent=v;el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
+const num=el=>{const v=parseFloat(el.value);return Number.isFinite(v)?v:null};
+
+/* ---------- 1. classify / exterior ---------- */
+const S1={mode:'c',score:store.get('s1s',0),streak:0,best:store.get('s1b',0),q:null,done:false,res:null};
+const OPTS=['right','obtuse','acute','equi','iso'];
+const optName=k=>({right:T('قائم الزاوية','Right'),obtuse:T('منفرج الزاوية','Obtuse'),acute:T('حاد الزوايا','Acute'),equi:T('متطابق الأضلاع','Equilateral'),iso:T('متطابق الضلعين','Isosceles')})[k];
+const optSub=k=>({equi:T('متطابق الزوايا','equiangular'),iso:T('متطابق الزاويتين','two equal angles')})[k]||'';
+function genC(){const ty=pick(['right','obtuse','acute','equi','iso']);let A;
+ if(ty==='right'){let b;do b=R(25,65);while(Math.abs(2*b-90)<10);A=[90,b,90-b]}
+ else if(ty==='obtuse'){let o,b;do{o=R(100,140);b=R(15,180-o-15)}while(Math.abs(2*b-(180-o))<6);A=[o,b,180-o-b]}
+ else if(ty==='acute'){do{A=[R(45,80),R(45,80)];A.push(180-A[0]-A[1]);A.sort((x,y)=>x-y)}while(A[0]<40||A[2]>84||A[1]-A[0]<7||A[2]-A[1]<7)}
+ else if(ty==='equi')A=[60,60,60];
+ else{let b;do b=R(30,75);while(Math.abs(b-60)<6||Math.abs(b-45)<5);A=[180-2*b,b,b]}
+ return {A:shuffle(A.slice()),rot:R(0,359)}}
+function props(A){const mx=Math.max(...A);const ang=mx===90?'right':mx>90?'obtuse':'acute';const equi=A[0]===A[1]&&A[1]===A[2];const pr=[[0,1],[1,2],[0,2]].find(([i,j])=>A[i]===A[j]);return {mx,ang,equi,iso:!!pr,eqv:pr?A[pr[0]]:null}}
+function truths(p){const s=new Set([p.ang]);if(p.iso)s.add('iso');if(p.equi)s.add('equi');return s}
+function explainC(p){let s=T(`أكبر زاوية قياسها ${M(p.mx+'°')}، `,`The largest angle is ${M(p.mx+'°')}, `);
+ s+=p.ang==='right'?T('وهي قائمة، إذن المثلث قائم الزاوية','a right angle, so the triangle is right'):p.ang==='obtuse'?T('وهي أكبر من 90°، إذن المثلث منفرج الزاوية','greater than 90°, so the triangle is obtuse'):T('وجميع الزوايا أقل من 90°، إذن المثلث حاد الزوايا','and all angles are under 90°, so the triangle is acute');
+ s+=p.equi?T('. والزوايا الثلاث متطابقة (60°)، فهو متطابق الأضلاع.','. All three angles are 60°, so it is equilateral.'):p.iso?T(`. وفيه زاويتان متطابقتان (${p.eqv}°)، فهو أيضاً متطابق الضلعين.`,`. It has two equal angles (${p.eqv}°), so it is also isosceles.`):T('. وزواياه مختلفة، فأضلاعه مختلفة الأطوال.','. Its angles differ, so its sides are all different (scalene).');return s}
+function genE(){let a,b;do{a=R(30,80);b=R(30,80)}while(180-a-b<25);return {A:[a,b,180-a-b],rot:R(0,359),v:R(0,1)}}
+function drawC(){const q=S1.q,svg=$('#c-svg'),Vn=VL();
+ if(S1.mode==='c'){const P=fit(triUnit(q.A[0],q.A[1],q.rot),{x:0,y:0,w:440,h:320,pad:48}),C=cen(P),p=props(q.A);let s=poly(P);
+  if(p.iso)[0,1,2].forEach(i=>{if(q.A[i]===(p.equi?60:p.eqv)){const [j,k]=oth(i);s+=ticks(P[j],P[k],1)}});
+  [0,1,2].forEach(i=>{const [j,k]=oth(i);s+=amark(P[i],P[j],P[k],{r:24,lab:S1.done?q.A[i]+'°':null,d:.55+i*.1})});
+  [0,1,2].forEach(i=>s+=vlab(P[i],C,Vn[i]));svg.innerHTML=s;
+  $('#c-q').textContent=T('ما نوع هذا المثلث؟','What type of triangle is this?')}
+ else{const u=triUnit(q.A[0],q.A[1],q.rot),dv=unit(u[1],u[2]),l=len(sub(u[2],u[1]));const P=fit([...u,[u[2][0]+dv[0]*l*.6,u[2][1]+dv[1]*l*.6]],{x:0,y:0,w:440,h:320,pad:44}),E=P[3],C=cen(P.slice(0,3));const [a,b]=q.A,ext=a+b;
+  let s=poly(P.slice(0,3))+`<path class="ln draw" pathLength="1" style="animation-delay:.6s" d="M${pt(P[2])} L${pt(E)}"/>`;
+  s+=amark(P[0],P[1],P[2],{r:24,lab:(q.v===1&&!S1.done)?'?':a+'°',q:q.v===1&&!S1.done});
+  s+=amark(P[1],P[0],P[2],{r:24,lab:b+'°',d:.7});
+  s+=amark(P[2],E,P[0],{r:30,cls:'arc hl',lab:(q.v===0&&!S1.done)?'?':ext+'°',q:q.v===0&&!S1.done,d:.9});
+  [0,1,2].forEach(i=>s+=vlab(P[i],C,Vn[i]));svg.innerHTML=s;
+  $('#c-q').innerHTML=q.v===0?T(`أوجد قياس الزاوية الخارجية عند الرأس ${Vn[2]}`,`Find the exterior angle at vertex ${Vn[2]}`):T(`أوجد قياس الزاوية الداخلية ${Vn[0]}`,`Find interior angle ${Vn[0]}`)}}
+function renderC(){$$('#c-mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===S1.mode));
+ $('#c-opts').hidden=S1.mode!=='c';$('#c-inp').hidden=S1.mode!=='e';
+ $('#c-score').textContent=S1.score;$('#c-streak').textContent=S1.streak;$('#c-best').textContent=S1.best;
+ if(S1.mode==='c'){const tr=truths(props(S1.q.A));$('#c-opts').innerHTML=OPTS.map(k=>{let c='';if(S1.done){if(tr.has(k))c='ok';else if(S1.res&&S1.res.pick===k)c='bad'}return `<button type="button" class="opt ${c}" data-k="${k}" ${S1.done?'disabled':''}>${optName(k)}${optSub(k)?`<small>${optSub(k)}</small>`:''}</button>`}).join('')}
+ drawC();fbC()}
+function fbC(){const el=$('#c-fb');if(!S1.done||!S1.res){hideFb(el);return}const q=S1.q;
+ if(S1.mode==='c')showFb(el,S1.res.ok,S1.res.ok?S1.res.t:badT(),explainC(props(q.A)));
+ else{const [a,b]=q.A,ext=a+b;const body=T('الزاوية الخارجية = مجموع الزاويتين الداخليتين البعيدتين: ','Exterior angle = sum of the two remote interior angles: ')+(q.v===0?M(`${a}° + ${b}° = ${ext}°`):M(`${VL()[0]} = ${ext}° − ${b}° = ${a}°`));showFb(el,S1.res.ok,S1.res.ok?S1.res.t:badT(),body)}}
+function award(ok){if(ok){S1.score+=10;S1.streak++;if(S1.streak>S1.best)S1.best=S1.streak;bump($('#c-score'),S1.score);bump($('#c-streak'),S1.streak)}else{S1.streak=0}store.set('s1s',S1.score);store.set('s1b',S1.best)}
+function newC(){S1.q=S1.mode==='c'?genC():genE();S1.done=false;S1.res=null;$('#c-val').value='';renderC()}
+$('#c-opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||S1.done)return;const ok=truths(props(S1.q.A)).has(b.dataset.k);S1.done=true;S1.res={ok,pick:b.dataset.k,t:okT()};award(ok);renderC()});
+function chkE(){if(S1.done)return;const v=num($('#c-val'));if(v==null){showFb($('#c-fb'),null,T('أدخل قياس الزاوية أولاً','Enter an angle first'));return}const [a,b]=S1.q.A,ans=S1.q.v===0?a+b:a;const ok=Math.abs(v-ans)<.01;S1.done=true;S1.res={ok,t:okT()};award(ok);renderC()}
+$('#c-chk').addEventListener('click',chkE);$('#c-val').addEventListener('keydown',e=>{if(e.key==='Enter')chkE()});
+$('#c-new').addEventListener('click',newC);
+$('#c-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.m===S1.mode)return;S1.mode=b.dataset.m;newC()});
+
+/* ---------- 2. builder ---------- */
+const S2={A:[60,50,70],auto:true};
+const PRE=[[60,60,60],[90,45,45],[90,30,60],[120,30,30],[110,40,30],[70,55,55],[75,60,45]];
+function renderBInputs(){const Vn=VL();$('#b-inputs').innerHTML=[0,1,2].map(i=>`<label class="f"><span>${T('الزاوية','Angle')} ${Vn[i]}</span><div class="row" style="align-items:center;flex-wrap:nowrap"><input type="range" id="br${i}" min="1" max="178" step="1" value="${S2.A[i]??0}" style="flex:1 1 auto"><input class="inp" id="bn${i}" type="number" step="any" value="${S2.A[i]??''}" style="flex:0 0 92px"></div></label>`).join('');
+ $('#b-pre').innerHTML=PRE.map((p,i)=>`<button type="button" class="chip" data-i="${i}"><span class="m">${p.join('° · ')}°</span></button>`).join('');syncB()}
+function syncB(){for(let i=0;i<3;i++){const dis=S2.auto&&i===2;$('#bn'+i).disabled=dis;$('#br'+i).disabled=dis}}
+function updB(from){const A=[0,1,2].map(i=>num($('#bn'+i)));if(S2.auto){A[2]=A[0]!=null&&A[1]!=null?180-A[0]-A[1]:null;$('#bn2').value=A[2]==null?'':fx(A[2]);$('#br2').value=A[2]??0}
+ S2.A=A;drawB()}
+function drawB(){const A=S2.A,svg=$('#b-svg'),err=$('#b-err'),Vn=VL();let e='';
+ if(A.some(v=>v==null))e=T('أدخل قياسات الزوايا.','Enter the angle measures.');
+ else if(S2.auto&&A[0]+A[1]>=180)e=T(`مجموع الزاويتين ${fx(A[0]+A[1])}° يجب أن يكون أقل من 180°.`,`The two angles add up to ${fx(A[0]+A[1])}°; they must total less than 180°.`);
+ else if(A.some(v=>v<=0||v>=180))e=T('كل زاوية يجب أن تكون أكبر من 0° وأقل من 180°.','Each angle must be between 0° and 180°.');
+ else if(Math.abs(A[0]+A[1]+A[2]-180)>.01)e=T(`مجموع الزوايا = ${fx(A[0]+A[1]+A[2])}° وليس 180°، لذا لا يمكن رسم مثلث بهذه القياسات.`,`The angles add up to ${fx(A[0]+A[1]+A[2])}°, not 180°, so no triangle can be drawn.`);
+ let s=grid(440,320,20);
+ if(e){err.hidden=false;err.textContent=e;svg.innerHTML=s+`<text x="220" y="160" text-anchor="middle" class="sl" font-size="16">✕</text>`;$('#b-ana').innerHTML='';return}
+ err.hidden=true;const P=fit(triUnit(A[0],A[1],0),{x:0,y:0,w:440,h:320,pad:58}),C=cen(P);
+ const sl=A.map(v=>Math.sin(rad(v)));const k=10/Math.max(...sl);const sides=sl.map(v=>v*k);
+ s+=poly(P);
+ const eqA=(x,y)=>Math.abs(x-y)<.001;
+ [0,1,2].forEach(i=>{const [j,q]=oth(i);s+=amark(P[i],P[j],P[q],{r:24,lab:deg(A[i]),d:.5+i*.1});s+=vlab(P[i],C,Vn[i]);
+  const m=[(P[j][0]+P[q][0])/2,(P[j][1]+P[q][1])/2],u=unit(C,m);s+=`<text class="sl pop" style="--d:.9s" x="${f1(m[0]+u[0]*16)}" y="${f1(m[1]+u[1]*16)}" text-anchor="middle" dominant-baseline="central">${fx(sides[i])}</text>`});
+ const eqs=[[0,1],[1,2],[0,2]].filter(([i,j])=>eqA(A[i],A[j]));
+ [0,1,2].forEach(i=>{if(eqs.some(([a,b])=>a===i||b===i)){const [j,q]=oth(i);s+=ticks(P[j],P[q],1)}});
+ svg.innerHTML=s;
+ const mx=Math.max(...A),byA=eqA(mx,90)?T('قائم الزاوية','Right'):mx>90?T('منفرج الزاوية','Obtuse'):T('حاد الزوايا','Acute');
+ const byS=eqs.length===3?T('متطابق الأضلاع','Equilateral'):eqs.length?T('متطابق الضلعين','Isosceles'):T('مختلف الأضلاع','Scalene');
+ const sn=i=>{const [j,q]=oth(i);return Vn[j]+Vn[q]};
+ const ineq=[[0,1,2],[1,2,0],[0,2,1]].map(([i,j,q])=>`<div><span class="m">${fx(sides[i])} + ${fx(sides[j])} = ${fx(sides[i]+sides[j])} &gt; ${fx(sides[q])}</span> <span class="okc">✓</span></div>`).join('');
+ $('#b-ana').innerHTML=`<div class="kv"><span>${T('حسب الزوايا','By angles')}</span><b>${byA}</b></div><div class="kv"><span>${T('حسب الأضلاع','By sides')}</span><b>${byS}</b></div><div class="kv"><span>${T('مجموع الزوايا','Angle sum')}</span><b class="m">${A.map(fx).join(' + ')} = 180°</b> <span class="okc">✓</span></div><div class="kv"><span>${T('أطوال الأضلاع (نسبية، الأطول = 10)','Side lengths (relative, longest = 10)')}</span><b>${[0,1,2].map(i=>`<span class="m">${sn(i)} = ${fx(sides[i])}</span>`).join('<br>')}</b></div><div class="kv" style="grid-column:1/-1"><span>${T('متباينة المثلث: مجموع أي ضلعين أكبر من الثالث','Triangle inequality: any two sides sum to more than the third')}</span>${ineq}</div>`}
+$('#b-inputs').addEventListener('input',e=>{const id=e.target.id;if(!id)return;const i=+id.slice(2);if(id.startsWith('br'))$('#bn'+i).value=e.target.value;else if(e.target.value!=='')$('#br'+i).value=e.target.value;updB()});
+$('#b-auto').addEventListener('change',e=>{S2.auto=e.target.checked;syncB();updB()});
+$('#b-pre').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const p=PRE[+b.dataset.i];p.forEach((v,i)=>{$('#bn'+i).value=v;$('#br'+i).value=v});updB()});
+function ineqTool(){const a=num($('#q1')),b=num($('#q2')),c=num($('#q3')),o=$('#q-out');if([a,b,c].some(v=>v==null||v<=0)){o.innerHTML=`<div class="err">${T('أدخل ثلاثة أطوال موجبة.','Enter three positive lengths.')}</div>`;return}
+ const rows=[[a,b,c],[a,c,b],[b,c,a]].map(([x,y,z])=>{const ok=x+y>z;return `<div><span class="m">${fx(x)} + ${fx(y)} = ${fx(x+y)} ${ok?'&gt;':'≤'} ${fx(z)}</span> <span class="${ok?'okc':'badc'}">${ok?'✓':'✗'}</span></div>`}).join('');
+ const ok=a+b>c&&a+c>b&&b+c>a;o.innerHTML=`<div class="box" style="border-color:${ok?'rgba(52,211,153,.55)':'rgba(248,113,113,.55)'}">${rows}<b style="margin-top:6px;color:${ok?'var(--ok)':'var(--bad)'}">${ok?T('نعم، تكوّن هذه الأطوال مثلثاً.','Yes, these lengths form a triangle.'):T('لا، لا تكوّن هذه الأطوال مثلثاً.','No, these lengths cannot form a triangle.')}</b></div>`}
+['q1','q2','q3'].forEach(id=>$('#'+id).addEventListener('input',ineqTool));
+
+/* ---------- 3. solve for x ---------- */
+const S3={lvl:'easy',p:null,done:false,ok:0,tr:0,sol:false,res:null};
+const cx=c=>c===1?X():c===-1?'−'+X():c+X();
+const ex=(p,q)=>{let s=cx(p);if(q>0)s+=' + '+q;else if(q<0)s+=' − '+(-q);return s};
+const exD=(p,q)=>'('+ex(p,q)+')°';
+const sg=n=>n<0?'− '+(-n):'+ '+n;
+function gen3(){const K={easy:['tri','tri','triR'],medium:['isoB','isoV','vert','supp'],adv:['aVert','aSupp','aTri','aExt']}[S3.lvl];const k=pick(K),o={k,rot:R(0,359),base:R(5,30)};
+ if(k==='tri'){let a,b;do{a=R(30,95);b=R(30,95)}while(180-a-b<30);o.A=[a,b,180-a-b];o.x=180-a-b}
+ if(k==='triR'){let b;do b=R(25,65);while(Math.abs(2*b-90)<8);o.A=[90,b,90-b];o.x=90-b}
+ if(k==='isoB'){let x;do x=R(30,75);while(Math.abs(x-60)<5);o.A=[180-2*x,x,x];o.x=x}
+ if(k==='isoV'){let b;do b=R(30,75);while(Math.abs(b-60)<5);o.A=[180-2*b,b,b];o.x=180-2*b}
+ if(k==='vert'){let a;do a=R(35,145);while(Math.abs(a-90)<8);o.a=a;o.x=a}
+ if(k==='supp'){let a;do a=R(30,150);while(Math.abs(a-90)<8);o.a=a;o.x=180-a}
+ if(k==='aVert'){const x=R(8,30),g=R(40,140),p=R(2,6);let r;do r=R(1,7);while(r===p);Object.assign(o,{x,ang:g,a:g,p,q:g-p*x,r,s:g-r*x})}
+ if(k==='aSupp'){const x=R(8,30),g=R(40,140),p=R(2,5),r=R(1,4);Object.assign(o,{x,ang:g,a:g,p,q:g-p*x,r,s:180-g-r*x})}
+ if(k==='aTri'){const x=R(8,22),a1=R(35,85),a2=R(35,Math.min(95,145-a1)),a3=180-a1-a2,p=R(1,4),r=R(1,4),u=R(1,4);Object.assign(o,{x,ang:a1,A:[a1,a2,a3],p,q:a1-p*x,r,s:a2-r*x,u,w:a3-u*x})}
+ if(k==='aExt'){const x=R(8,25);let A,B;do{A=R(30,75);B=R(30,75)}while(A+B>150);const p=R(2,5),r=R(1,p-1);Object.assign(o,{x,ang:A+B,A:[A,B,180-A-B],B,p,q:A+B-p*x,r,s:A-r*x})}
+ return o}
+function triLab(P,labs,o={}){const C=cen(P);let s=poly(P);if(o.tk)o.tk.forEach(([i,j])=>s+=ticks(P[i],P[j],1));[0,1,2].forEach(i=>{const [j,k]=oth(i);if(labs[i]===null)return;s+=amark(P[i],P[j],P[k],{r:24,lab:labs[i],q:String(labs[i]).includes(X()),d:.5+i*.1,max:90})});return s}
+function draw3(){const p=S3.p,svg=$('#x-svg'),xd=X()+'°';let s='';const box={x:0,y:0,w:440,h:320,pad:52};
+ if(['tri','triR','isoB','isoV','aTri'].includes(p.k)){const P=fit(triUnit(p.A[0],p.A[1],p.rot),box);
+  const labs={tri:[p.A[0]+'°',p.A[1]+'°',xd],triR:['',p.A[1]+'°',xd],isoB:[p.A[0]+'°',xd,xd],isoV:[xd,p.A[1]+'°',''],aTri:[exD(p.p,p.q),exD(p.r,p.s),exD(p.u,p.w)]}[p.k];
+  s=triLab(P,labs,{tk:(p.k==='isoB'||p.k==='isoV')?[[0,1],[0,2]]:null})}
+ else if(p.k==='aExt'){const u=triUnit(p.A[0],p.A[1],p.rot),dv=unit(u[1],u[2]),l=len(sub(u[2],u[1]));const P=fit([...u,[u[2][0]+dv[0]*l*.6,u[2][1]+dv[1]*l*.6]],{...box,pad:56}),E=P[3];
+  s=triLab(P.slice(0,3),[exD(p.r,p.s),p.B+'°',null])+`<path class="ln draw" pathLength="1" style="animation-delay:.6s" d="M${pt(P[2])} L${pt(E)}"/>`+amark(P[2],E,P[0],{r:30,cls:'arc hl',lab:exD(p.p,p.q),q:1,d:.9,max:90})}
+ else if(p.k==='vert'||p.k==='aVert'){const c=[220,160],b=p.base,g=p.a,L=190;const ray=a=>[c[0]+L*Math.cos(rad(a)),c[1]-L*Math.sin(rad(a))];
+  const r1=ray(b),r2=ray(b+180),r3=ray(b+g),r4=ray(b+g+180);s=`<path class="ln draw" pathLength="1" d="M${pt(r2)} L${pt(r1)}"/><path class="ln draw" pathLength="1" style="animation-delay:.25s" d="M${pt(r4)} L${pt(r3)}"/>`;
+  const l1=p.k==='vert'?g+'°':exD(p.p,p.q),l2=p.k==='vert'?xd:exD(p.r,p.s);
+  s+=amark(c,r1,r3,{r:30,lab:l1,lr:78,right:false,d:.7})+amark(c,r2,r4,{r:30,lab:l2,lr:78,right:false,q:1,d:.85})+`<circle class="dot" cx="${c[0]}" cy="${c[1]}" r="4.5"/>`}
+ else{const c=[220,230],g=p.a;const ray=[c[0]+170*Math.cos(rad(g)),c[1]-170*Math.sin(rad(g))],R1=[400,230],L1=[40,230];
+  s=`<path class="ln draw" pathLength="1" d="M${pt(L1)} L${pt(R1)}"/><path class="ln draw" pathLength="1" style="animation-delay:.3s" d="M${pt(c)} L${pt(ray)}"/>`;
+  const l1=p.k==='supp'?g+'°':exD(p.p,p.q),l2=p.k==='supp'?xd:exD(p.r,p.s);
+  s+=amark(c,R1,ray,{r:30,lab:l1,lr:74,right:false,d:.7})+amark(c,ray,L1,{r:40,lab:l2,lr:86,right:false,q:1,d:.85})+`<circle class="dot" cx="${c[0]}" cy="${c[1]}" r="4.5"/>`}
+ svg.innerHTML=s}
+function q3(){const p=S3.p;const ctx={tri:T('في المثلث المرسوم،','In the triangle shown,'),triR:T('في المثلث القائم الزاوية،','In the right triangle,'),isoB:T('المثلث متطابق الضلعين،','The triangle is isosceles;'),isoV:T('المثلث متطابق الضلعين،','The triangle is isosceles;'),vert:T('مستقيمان متقاطعان،','Two intersecting lines;'),supp:T('زاويتان متجاورتان على مستقيم،','A linear pair of angles;'),aVert:T('زاويتان متقابلتان بالرأس:','Vertical angles:'),aSupp:T('زاويتان متجاورتان على مستقيم:','A linear pair:'),aTri:T('زوايا المثلث جبرية:','Algebraic triangle angles:'),aExt:T('زاوية خارجية لمثلث:','An exterior angle of a triangle:')}[p.k];
+ return p.k.startsWith('a')?`${ctx} ${T('أوجد قيمة س، ثم قياس الزاوية','find x, then the measure of')} ${M(exD(p.p,p.q))}`:`${ctx} ${T('أوجد قيمة س','find the value of x')}`}
+function steps3(){const p=S3.p,x=X(),sub=()=>T('بالتعويض: ','Substitute: ')+M(`${p.p} × ${p.x} ${sg(p.q)} = ${p.ang}°`);
+ switch(p.k){
+ case 'tri':return [T('مجموع قياسات زوايا المثلث = 180°','The angles of a triangle add up to 180°'),M(`${x} + ${p.A[0]} + ${p.A[1]} = 180`),M(`${x} + ${p.A[0]+p.A[1]} = 180`),M(`${x} = 180 − ${p.A[0]+p.A[1]} = ${p.x}`)];
+ case 'triR':return [T('الزاويتان الحادتان في المثلث القائم متتامتان (مجموعهما 90°)','The two acute angles of a right triangle are complementary (sum 90°)'),M(`${x} + ${p.A[1]} = 90`),M(`${x} = 90 − ${p.A[1]} = ${p.x}`)];
+ case 'isoB':return [T('زاويتا القاعدة في المثلث المتطابق الضلعين متطابقتان','Base angles of an isosceles triangle are congruent'),M(`${x} + ${x} + ${p.A[0]} = 180`),M(`2${x} = ${180-p.A[0]}`),M(`${x} = ${180-p.A[0]} ÷ 2 = ${p.x}`)];
+ case 'isoV':return [T(`زاويتا القاعدة متطابقتان، إذن الزاوية الأخرى = ${p.A[1]}°`,`Base angles are congruent, so the other one is ${p.A[1]}° too`),M(`${x} + ${p.A[1]} + ${p.A[1]} = 180`),M(`${x} = 180 − ${2*p.A[1]} = ${p.x}`)];
+ case 'vert':return [T('الزاويتان المتقابلتان بالرأس متطابقتان','Vertical angles are congruent'),M(`${x} = ${p.a}`)];
+ case 'supp':return [T('الزاويتان المتجاورتان على مستقيم متكاملتان (مجموعهما 180°)','Angles in a linear pair are supplementary (sum 180°)'),M(`${x} + ${p.a} = 180`),M(`${x} = 180 − ${p.a} = ${p.x}`)];
+ case 'aVert':return [T('الزاويتان متقابلتان بالرأس، إذن متطابقتان','Vertical angles are congruent'),M(`${ex(p.p,p.q)} = ${ex(p.r,p.s)}`),M(`${cx(p.p-p.r)} = ${p.s-p.q}`),M(`${x} = ${p.s-p.q} ÷ ${p.p-p.r} = ${p.x}`),sub()];
+ case 'aSupp':return [T('الزاويتان متجاورتان على مستقيم، إذن متكاملتان','A linear pair is supplementary'),M(`${ex(p.p,p.q)} + ${ex(p.r,p.s)} = 180`),M(`${ex(p.p+p.r,p.q+p.s)} = 180`),M(`${cx(p.p+p.r)} = ${180-p.q-p.s}`),M(`${x} = ${180-p.q-p.s} ÷ ${p.p+p.r} = ${p.x}`),sub()];
+ case 'aTri':{const P=p.p+p.r+p.u,Q=p.q+p.s+p.w;return [T('مجموع زوايا المثلث = 180°','The angles of a triangle add up to 180°'),M(`${ex(p.p,p.q)} + ${ex(p.r,p.s)} + ${ex(p.u,p.w)} = 180`),M(`${ex(P,Q)} = 180`),M(`${cx(P)} = ${180-Q}`),M(`${x} = ${180-Q} ÷ ${P} = ${p.x}`),sub()]}
+ case 'aExt':return [T('الزاوية الخارجية = مجموع الزاويتين الداخليتين البعيدتين','Exterior angle = sum of the two remote interior angles'),M(`${ex(p.p,p.q)} = ${ex(p.r,p.s)} + ${p.B}`),M(`${ex(p.p,p.q)} = ${ex(p.r,p.s+p.B)}`),M(`${cx(p.p-p.r)} = ${p.s+p.B-p.q}`),M(`${x} = ${p.s+p.B-p.q} ÷ ${p.p-p.r} = ${p.x}`),sub()]}}
+function render3(){$$('#x-lvl button').forEach(b=>b.classList.toggle('on',b.dataset.l===S3.lvl));const adv=S3.p.k.startsWith('a');
+ $('#x-lx').textContent=T('قيمة س','Value of x');$('#x-angW').hidden=!adv;$('#x-la').innerHTML=T('قياس الزاوية ','Measure of ')+M(exD(S3.p.p,S3.p.q));
+ $('#x-q').innerHTML=q3();$('#x-ok').textContent=S3.ok;$('#x-tr').textContent=S3.tr;draw3();fb3();sol3()}
+function sol3(){const el=$('#x-sol');$('#x-steps').textContent=S3.sol?T('إخفاء طريقة الحل','Hide solution'):T('طريقة الحل','Show solution');
+ if(!S3.sol){hideFb(el);return}showFb(el,null,T('خطوات الحل','Worked solution'),`<ol class="steps">${steps3().map((s,i)=>`<li style="--i:${i}">${s}</li>`).join('')}</ol>`)}
+function fb3(){const el=$('#x-fb');if(!S3.res){hideFb(el);return}const r=S3.res,p=S3.p;
+ if(r.msg){showFb(el,null,r.msg);return}
+ let body='';if(!r.ok){body=T('الإجابة الصحيحة: ','Correct answer: ')+M(`${X()} = ${p.x}`)+(p.k.startsWith('a')?T('، وقياس الزاوية = ',', angle = ')+M(p.ang+'°'):'')+T('. اضغط «طريقة الحل» لرؤية الخطوات.','. Tap “Show solution” for the steps.')}
+ else if(p.k.startsWith('a'))body=M(`${X()} = ${p.x}`)+' · '+M(`${exD(p.p,p.q)} = ${p.ang}°`);
+ showFb(el,r.ok,r.ok?r.t:badT(),body)}
+function chk3(){if(S3.done)return;const x=num($('#x-x')),adv=S3.p.k.startsWith('a'),a=num($('#x-a'));
+ if(x==null||(adv&&a==null)){S3.res={msg:adv?T('أدخل قيمة س وقياس الزاوية.','Enter x and the angle measure.'):T('أدخل قيمة س.','Enter a value for x.')};fb3();return}
+ const ok=Math.abs(x-S3.p.x)<.01&&(!adv||Math.abs(a-S3.p.ang)<.01);S3.done=true;S3.tr++;if(ok)S3.ok++;S3.res={ok,t:okT()};bump($('#x-tr'),S3.tr);if(ok)bump($('#x-ok'),S3.ok);fb3()}
+function new3(){S3.p=gen3();S3.done=false;S3.res=null;S3.sol=false;$('#x-x').value='';$('#x-a').value='';render3()}
+$('#x-chk').addEventListener('click',chk3);['x-x','x-a'].forEach(id=>$('#'+id).addEventListener('keydown',e=>{if(e.key==='Enter')chk3()}));
+$('#x-steps').addEventListener('click',()=>{S3.sol=!S3.sol;sol3()});$('#x-new').addEventListener('click',new3);
+$('#x-lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.l===S3.lvl)return;S3.lvl=b.dataset.l;new3()});
+
+/* ---------- 4. parallel lines ---------- */
+const S4={th:65,sel:null,rel:null,mode:'x',showM:true,q:null,done:false,ok:0,tr:0,res:null};
+const RELS={corr:{c:'#38BDF8',cg:1},altI:{c:'#34d399',cg:1},altE:{c:'#fbbf24',cg:1},same:{c:'#f472b6',cg:0},vert:{c:'#a5b4fc',cg:1},lin:{c:'#94a3b8',cg:0}};
+const relName=k=>({corr:T('متناظرتان','Corresponding'),altI:T('متبادلتان داخلياً','Alternate interior'),altE:T('متبادلتان خارجياً','Alternate exterior'),same:T('متحالفتان','Same-side interior'),vert:T('متقابلتان بالرأس','Vertical'),lin:T('متجاورتان على مستقيم','Linear pair')})[k];
+const relProp=k=>RELS[k].cg?T('متطابقتان','congruent'):T('متكاملتان (مجموعهما 180°)','supplementary (sum 180°)');
+const m4=i=>{const p=(i-1)%4;return p===1||p===2?S4.th:180-S4.th};
+function rel(i,j){if(i>j)[i,j]=[j,i];const a=(i-1)%4,b=(j-1)%4;if((i<=4)===(j<=4))return a+b===3?'vert':'lin';if(a===b)return 'corr';if((a===2&&b===1)||(a===3&&b===0))return 'altI';if((a===2&&b===0)||(a===3&&b===1))return 'same';if((a===0&&b===3)||(a===1&&b===2))return 'altE';return null}
+function pairsOf(k){const o=[];for(let i=1;i<=8;i++)for(let j=i+1;j<=8;j++)if(rel(i,j)===k)o.push([i,j]);return o}
+let k4='';
+function draw4(){const key=S4.th+'|'+S4.mode+'|'+(S4.q?S4.q.g+'-'+S4.q.t:'');const svg=$('#p-svg');if(key===k4&&svg.querySelector('.wg')){paint4();return}k4=key;const th=S4.th,Y1=110,Y2=230,c=240,k=60/Math.tan(rad(th));const P1=[c+k,Y1],P2=[c-k,Y2],d=[Math.cos(rad(th)),-Math.sin(rad(th))];
+ const A=[P1[0]+d[0]*95,P1[1]+d[1]*95],B=[P2[0]-d[0]*95,P2[1]-d[1]*95];
+ let s=`<path class="ln2" d="M20 ${Y1} H460 M20 ${Y2} H460"/><path d="M402 ${Y1-7} l9 7 -9 7 M402 ${Y2-7} l9 7 -9 7" stroke="#e2e8f0" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path class="ln" d="M${pt(B)} L${pt(A)}"/>`;
+ const rng=[[th,180],[0,th],[180,180+th],[180+th,360]],r=36;
+ const pnt=(P,a,rr)=>[P[0]+rr*Math.cos(rad(a)),P[1]-rr*Math.sin(rad(a))];
+ let hl={};if(S4.mode==='x'){if(S4.sel){hl[S4.sel]=['#38BDF8',.7];for(let j=1;j<=8;j++){if(j===S4.sel)continue;const q=rel(S4.sel,j);if(q&&(!S4.rel||S4.rel===q))hl[j]=[RELS[q].c,.5]}}else if(S4.rel){pairsOf(S4.rel).flat().forEach(i=>hl[i]=[RELS[S4.rel].c,.5])}}
+ else if(S4.q){hl[S4.q.g]=['#38BDF8',.6];hl[S4.q.t]=['#fbbf24',.55]}
+ for(let i=1;i<=8;i++){const P=i<=4?P1:P2,[a1,a2]=rng[(i-1)%4],s1=pnt(P,a1,r),s2=pnt(P,a2,r),h=hl[i];
+  s+=`<path class="wg" data-i="${i}" d="M${pt(P)} L${pt(s1)} A${r} ${r} 0 0 0 ${pt(s2)} Z" fill="${h?h[0]:'#38BDF8'}" fill-opacity="${h?h[1]:.07}"/>`;
+  const lp=pnt(P,(a1+a2)/2,54);let lab=i;if(S4.mode==='t'&&S4.q&&i===S4.q.t)lab='?';
+  s+=`<text class="wn" x="${f1(lp[0])}" y="${f1(lp[1])}" text-anchor="middle" dominant-baseline="central" ${S4.mode==='t'&&S4.q&&(i===S4.q.t)?'fill="#fbbf24"':''}>${lab}</text>`}
+ s+=`<circle class="dot" cx="${f1(P1[0])}" cy="${Y1}" r="4"/><circle class="dot" cx="${f1(P2[0])}" cy="${Y2}" r="4"/>`;
+ svg.innerHTML=s;paint4()}
+function hl4(){let hl={};if(S4.mode==='x'){if(S4.sel){hl[S4.sel]=['#38BDF8',.7];for(let j=1;j<=8;j++){if(j===S4.sel)continue;const q=rel(S4.sel,j);if(q&&(!S4.rel||S4.rel===q))hl[j]=[RELS[q].c,.5]}}else if(S4.rel){pairsOf(S4.rel).flat().forEach(i=>hl[i]=[RELS[S4.rel].c,.5])}}else if(S4.q){hl[S4.q.g]=['#38BDF8',.6];hl[S4.q.t]=['#fbbf24',.55]}return hl}
+function paint4(){const hl=hl4();$$('#p-svg .wg').forEach(w=>{const h=hl[+w.dataset.i];w.setAttribute('fill',h?h[0]:'#38BDF8');w.setAttribute('fill-opacity',h?h[1]:.07)});
+ $('#p-ms').hidden=!(S4.mode==='x'&&S4.showM);$('#p-ms').innerHTML=[1,2,3,4,5,6,7,8].map(i=>`<button type="button" class="chip ${S4.sel===i?'on':''}" data-i="${i}"><span class="m">∠${i} = ${m4(i)}°</span></button>`).join('')}
+function info4(){const el=$('#p-info');
+ if(S4.sel){const i=S4.sel,rows=[];for(let j=1;j<=8;j++){if(j===i)continue;const q=rel(i,j);if(!q||(S4.rel&&S4.rel!==q))continue;rows.push(`<div class="relrow" style="--c:${RELS[q].c}"><i></i><b class="m">∠${i} , ∠${j}</b><span>${relName(q)} — ${relProp(q)}</span>${S4.showM?`<span class="m mute">${m4(j)}°</span>`:''}</div>`)}
+  el.innerHTML=`<h3 style="margin-bottom:8px">${T('الزاوية','Angle')} <span class="m">∠${i}${S4.showM?' = '+m4(i)+'°':''}</span></h3><div class="rels">${rows.join('')||`<p class="mute">${T('لا توجد زاوية من هذا النوع مرتبطة بها.','No angle of this type is paired with it.')}</p>`}</div>`}
+ else if(S4.rel){const q=S4.rel,ds={corr:T('في الموقع نفسه عند نقطتي التقاطع.','In the same position at each intersection.'),altI:T('بين المستقيمين، وفي جهتين مختلفتين من القاطع.','Between the lines, on opposite sides of the transversal.'),altE:T('خارج المستقيمين، وفي جهتين مختلفتين من القاطع.','Outside the lines, on opposite sides of the transversal.'),same:T('بين المستقيمين، وفي الجهة نفسها من القاطع.','Between the lines, on the same side of the transversal.')}[q];
+  el.innerHTML=`<div class="relrow" style="--c:${RELS[q].c};display:block"><b>${relName(q)}</b><p style="margin:4px 0">${ds} ${T('وهما','They are')} <b>${relProp(q)}</b>.</p>${pairsOf(q).map(([a,b])=>`<span class="m" style="margin-inline-end:12px">∠${a} , ∠${b}</span>`).join('')}</div>`}
+ else el.innerHTML=`<p class="mute" style="margin:0">${T('اضغط على أي زاوية مرقّمة في الرسم، أو اختر نوعاً من الأعلى لتظليل أزواجه.','Tap any numbered angle in the drawing, or choose a pair type above to highlight its pairs.')}</p>`}
+function render4(){$$('#p-mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===S4.mode));$('#p-exp').hidden=S4.mode!=='x';$('#p-test').hidden=S4.mode!=='t';
+ $('#p-th').value=S4.th;$('#p-thv').textContent=S4.th+'°';
+ $('#p-leg').innerHTML=['corr','altI','altE','same'].map(k=>`<button type="button" class="chip ${S4.rel===k?'on':''}" style="--c:${RELS[k].c}" data-r="${k}">${relName(k)}</button>`).join('');
+ draw4();if(S4.mode==='x')info4();else{const q=S4.q;$('#p-q').innerHTML=T(`إذا كان ${M('∠'+q.g+' = '+m4(q.g)+'°')}، فأوجد ${M('∠'+q.t)}`,`If ${M('∠'+q.g+' = '+m4(q.g)+'°')}, find ${M('∠'+q.t)}`);$('#p-ok').textContent=S4.ok;$('#p-tr').textContent=S4.tr;fb4()}}
+function fb4(){const el=$('#p-fb'),r=S4.res;if(!r){hideFb(el);return}if(r.msg){showFb(el,null,r.msg);return}const q=S4.q,k=rel(q.g,q.t),mg=m4(q.g),mt=m4(q.t);
+ const body=`${M('∠'+q.g)} ${T('و','and')} ${M('∠'+q.t)} ${relName(k)}، ${T('إذن','so they are')} ${relProp(k)}: `+(RELS[k].cg?M(`∠${q.t} = ${mt}°`):M(`∠${q.t} = 180° − ${mg}° = ${mt}°`));showFb(el,r.ok,r.ok?r.t:badT(),body)}
+function new4(){let th;do th=R(35,145);while(Math.abs(th-90)<10);S4.th=th;const k=pick(['corr','altI','altE','same','vert']);const pr=shuffle(pick(pairsOf(k)).slice());S4.q={g:pr[0],t:pr[1]};S4.done=false;S4.res=null;$('#p-val').value='';render4()}
+function chk4(){if(S4.done)return;const v=num($('#p-val'));if(v==null){S4.res={msg:T('أدخل قياس الزاوية أولاً','Enter an angle first')};fb4();return}const ok=Math.abs(v-m4(S4.q.t))<.01;S4.done=true;S4.tr++;if(ok)S4.ok++;S4.res={ok,t:okT()};render4();bump($('#p-tr'),S4.tr);if(ok)bump($('#p-ok'),S4.ok)}
+$('#p-svg').addEventListener('click',e=>{const w=e.target.closest('.wg');if(!w||S4.mode!=='x')return;const i=+w.dataset.i;S4.sel=(S4.sel===i&&!S4.hov)?null:i;S4.hov=false;render4()});
+$('#p-svg').addEventListener('pointerover',e=>{const w=e.target.closest('.wg');if(!w||S4.mode!=='x'||e.pointerType!=='mouse')return;const i=+w.dataset.i;if(S4.sel!==i){S4.sel=i;S4.hov=true;render4()}});
+$('#p-ms').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const i=+b.dataset.i;S4.sel=S4.sel===i?null:i;render4()});
+$('#p-leg').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S4.rel=S4.rel===b.dataset.r?null:b.dataset.r;render4()});
+$('#p-th').addEventListener('input',e=>{S4.th=+e.target.value;$('#p-thv').textContent=S4.th+'°';draw4();info4()});
+$('#p-show').addEventListener('change',e=>{S4.showM=e.target.checked;render4()});
+$('#p-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.m===S4.mode)return;S4.mode=b.dataset.m;if(S4.mode==='t')new4();else{S4.th=65;S4.sel=null;render4()}});
+$('#p-chk').addEventListener('click',chk4);$('#p-val').addEventListener('keydown',e=>{if(e.key==='Enter')chk4()});$('#p-new').addEventListener('click',new4);
+
+/* ---------- 5a. congruence ---------- */
+const S5={q:null,done:false,ok:0,tr:0,res:null};
+const GOPT=['SSS','SAS','ASA','AAS','none'];
+const gLab=k=>k==='none'?T('غير متطابقين / لا يكفي','Not congruent / not enough'):k;
+const gSub=k=>({SSS:T('ض ض ض','side-side-side'),SAS:T('ض ز ض','side-angle-side'),ASA:T('ز ض ز','angle-side-angle'),AAS:T('ز ز ض','angle-angle-side'),none:T('AAA أو SSA','AAA or SSA')})[k];
+function gen5(){let A;do{A=[R(38,95),R(38,95)];A.push(180-A[0]-A[1])}while(A[2]<38||Math.min(Math.abs(A[0]-A[1]),Math.abs(A[1]-A[2]),Math.abs(A[0]-A[2]))<9);
+ const c=pick(['SSS','SAS','ASA','AAS','SSA','AAA','SAS','ASA']),k=shuffle([0,1,2]);let sd=[],an=[];
+ if(c==='SSS')sd=[[0,1,1],[1,2,2],[2,0,3]];
+ if(c==='SAS'){sd=[[k[0],k[1],1],[k[0],k[2],2]];an=[[k[0],1]]}
+ if(c==='ASA'){an=[[k[0],1],[k[1],2]];sd=[[k[0],k[1],1]]}
+ if(c==='AAS'){an=[[k[0],1],[k[1],2]];sd=[[k[1],k[2],1]]}
+ if(c==='SSA'){sd=[[k[0],k[1],1],[k[1],k[2],2]];an=[[k[0],1]]}
+ if(c==='AAA')an=[[0,1],[1,2],[2,3]];
+ return {A,c,sd,an,r1:R(0,359),r2:R(0,359),fl:Math.random()<.5}}
+const ans5=q=>(q.c==='SSA'||q.c==='AAA')?'none':q.c;
+function draw5(){const q=S5.q;const P1=fit(triUnit(q.A[0],q.A[1],q.r1),{x:0,y:0,w:280,h:270,pad:44}),P2=fit(triUnit(q.A[0],q.A[1],q.r2,q.fl),{x:280,y:0,w:280,h:270,pad:q.c==='AAA'?82:44});
+ let s=`<line x1="280" y1="24" x2="280" y2="246" stroke="rgba(56,189,248,.18)" stroke-dasharray="4 6"/>`;
+ [[P1,VL()],[P2,VL2()]].forEach(([P,V],ti)=>{const C=cen(P);s+=poly(P);q.sd.forEach(([i,j,n])=>s+=ticks(P[i],P[j],n));q.an.forEach(([i,n])=>{const [a,b]=oth(i);s+=amark(P[i],P[a],P[b],{r:20,n,right:false,d:.6+ti*.15})});[0,1,2].forEach(i=>s+=vlab(P[i],C,V[i],20))});
+ $('#g-svg').innerHTML=s}
+function exp5(c){return {SSS:T('الأضلاع الثلاثة في المثلث الأول تطابق نظائرها في المثلث الثاني.','All three pairs of corresponding sides are congruent.'),SAS:T('ضلعان والزاوية المحصورة بينهما تطابق نظائرها.','Two sides and the included angle are congruent.'),ASA:T('زاويتان والضلع المحصور بينهما تطابق نظائرها.','Two angles and the included side are congruent.'),AAS:T('زاويتان وضلع غير محصور بينهما تطابق نظائرها.','Two angles and a non-included side are congruent.'),SSA:T('ضلعان وزاوية غير محصورة بينهما (SSA): ليست حالة تطابق، فلا يمكن إثبات التطابق.','Two sides and a non-included angle (SSA) is not a congruence case, so congruence cannot be proven.'),AAA:T('تطابق الزوايا الثلاث (AAA) يجعل المثلثين متشابهين فقط، وقد يختلفان في الحجم كما في الرسم.','Three congruent angles (AAA) only make the triangles similar; they can differ in size, as shown.')}[c]}
+function render5(){const q=S5.q,a=ans5(q);$('#g-opts').innerHTML=GOPT.map(k=>{let c='';if(S5.done){if(k===a)c='ok';else if(S5.res.pick===k)c='bad'}return `<button type="button" class="opt ${c}" data-k="${k}" ${S5.done?'disabled':''}>${gLab(k)}<small>${gSub(k)}</small></button>`}).join('');
+ $('#g-ok').textContent=S5.ok;$('#g-tr').textContent=S5.tr;draw5();
+ const el=$('#g-fb');if(!S5.done){hideFb(el);return}const V1=VL().join(''),V2=VL2().join('');
+ showFb(el,S5.res.ok,S5.res.ok?S5.res.t:badT(),exp5(q.c)+(a!=='none'?' '+T('إذن ','So ')+M(`△${V1} ≅ △${V2}`)+T(' بحالة ',' by ')+a+'.':''))}
+function new5(){S5.q=gen5();S5.done=false;S5.res=null;render5()}
+$('#g-opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||S5.done)return;const ok=b.dataset.k===ans5(S5.q);S5.done=true;S5.tr++;if(ok)S5.ok++;S5.res={ok,pick:b.dataset.k,t:okT()};render5();bump($('#g-tr'),S5.tr);if(ok)bump($('#g-ok'),S5.ok)});
+$('#g-new').addEventListener('click',new5);
+
+/* ---------- 5b. slope ---------- */
+let sNext=0;
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+function frac(n,d){if(d===0)return null;if(Number.isInteger(n)&&Number.isInteger(d)){if(d<0){n=-n;d=-d}const g=gcd(Math.abs(n),d)||1;n/=g;d/=g;return d===1?String(n):`${n}/${d}`}return fx(n/d,3)}
+function drawS(){const ids=['sx1','sy1','sx2','sy2'],v=ids.map(i=>num($('#'+i)));const Xs=x=>180+x*16,Ys=y=>180-y*16;let s='';
+ for(let i=-10;i<=10;i++){s+=`<line class="${i===0?'ax':'gl'}" x1="${Xs(i)}" y1="20" x2="${Xs(i)}" y2="340"/><line class="${i===0?'ax':'gl'}" x1="20" y1="${Ys(i)}" x2="340" y2="${Ys(i)}"/>`;if(i&&i%2===0)s+=`<text class="axl" x="${Xs(i)}" y="194" text-anchor="middle">${i}</text><text class="axl" x="172" y="${Ys(i)+4}" text-anchor="end">${i}</text>`}
+ s+=`<text class="axl" x="346" y="184" font-size="13" font-weight="700">${X()}</text><text class="axl" x="186" y="16" font-size="13" font-weight="700">${T('ص','y')}</text>`;
+ const out=$('#s-out');
+ if(v.some(a=>a==null)){$('#s-svg').innerHTML=s;out.innerHTML=`<div class="err" style="grid-column:1/-1">${T('أدخل إحداثيات النقطتين.','Enter both points.')}</div>`;return}
+ const [x1,y1,x2,y2]=v,dx=x2-x1,dy=y2-y1;
+ if(dx===0&&dy===0){$('#s-svg').innerHTML=s+`<circle class="dot" cx="${Xs(x1)}" cy="${Ys(y1)}" r="6"/>`;out.innerHTML=`<div class="err" style="grid-column:1/-1">${T('النقطتان متطابقتان، اختر نقطتين مختلفتين.','The points are the same; choose two different points.')}</div>`;return}
+ s+=`<clipPath id="sc"><rect x="20" y="20" width="320" height="320"/></clipPath><g clip-path="url(#sc)">`;
+ if(dx===0)s+=`<line class="ln draw" pathLength="1" x1="${Xs(x1)}" y1="0" x2="${Xs(x1)}" y2="360"/>`;
+ else{const m=dy/dx,yA=y1+m*(-12-x1),yB=y1+m*(12-x1);s+=`<line class="ln draw" pathLength="1" x1="${Xs(-12)}" y1="${f1(Ys(yA))}" x2="${Xs(12)}" y2="${f1(Ys(yB))}"/>`}
+ s+=`<path class="dash" d="M${Xs(x1)} ${Ys(y1)} H${Xs(x2)} V${Ys(y2)}"/></g>`;
+ if(dx)s+=`<text class="al pop" x="${Xs((x1+x2)/2)}" y="${Ys(y1)+(dy>0?18:-10)}" text-anchor="middle" font-size="13">Δ${X()} = ${fx(dx)}</text>`;
+ if(dy)s+=`<text class="al pop" x="${Xs(x2)+(dx>0?8:-8)}" y="${Ys((y1+y2)/2)}" text-anchor="${dx>0?'start':'end'}" dominant-baseline="central" font-size="13">Δ${T('ص','y')} = ${fx(dy)}</text>`;
+ s+=`<circle class="dot" cx="${Xs(x1)}" cy="${Ys(y1)}" r="6"/><circle class="dot" cx="${Xs(x2)}" cy="${Ys(y2)}" r="6" style="fill:#fbbf24"/>`;
+ $('#s-svg').innerHTML=s;
+ const m=frac(dy,dx),mv=dx?dy/dx:null;
+ const type=dx===0?T('رأسي — الميل غير معرّف','Vertical — undefined slope'):dy===0?T('أفقي — الميل صفر','Horizontal — zero slope'):mv>0?T('موجب — المستقيم صاعد ↗','Positive — rising ↗'):T('سالب — المستقيم هابط ↘','Negative — falling ↘');
+ const und=T('غير معرّف','undefined');const perp=dx===0?'0':dy===0?und:frac(-dx,dy);
+ const Y=T('ص','y');let eq;if(dx===0)eq=`${X()} = ${fx(x1)}`;else{const b=y1-mv*x1;eq=`${Y} = ${mv===0?'':fx(mv,3)+X()}${mv===0?fx(b,3):b?(b>0?' + ':' − ')+fx(Math.abs(b),3):''}`}
+ const yy=T('ص','y');
+ out.innerHTML=`<div class="kv" style="grid-column:1/-1"><span>${T('الميل','Slope')} ${M('m = Δ'+yy+' / Δ'+X())}</span><b class="m" style="font-size:20px">m = (${fx(y2)} − ${fx(y1)}) / (${fx(x2)} − ${fx(x1)}) = ${m==null?und:m}${m!=null&&m.includes('/')?' ≈ '+fx(mv,3):''}</b></div><div class="kv"><span>${T('نوع المستقيم','Line type')}</span><b>${type}</b></div><div class="kv"><span>${T('المعادلة','Equation')}</span><b class="m">${eq}</b></div><div class="kv"><span>${T('ميل المستقيم الموازي','Parallel slope')}</span><b class="m">${m==null?und:m}</b></div><div class="kv"><span>${T('ميل المستقيم العمودي','Perpendicular slope')}</span><b class="m">${perp}</b></div>`}
+['sx1','sy1','sx2','sy2'].forEach(id=>$('#'+id).addEventListener('input',drawS));
+$('#s-svg').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*360,py=(e.clientY-r.top)/r.height*360;const x=Math.max(-10,Math.min(10,Math.round((px-180)/16))),y=Math.max(-10,Math.min(10,Math.round((180-py)/16)));const n=sNext+1;$('#sx'+n).value=x;$('#sy'+n).value=y;sNext=1-sNext;drawS()});
+
+/* ---------- 6. calculator ---------- */
+const K=[['sin(','fn'],['cos(','fn'],['tan(','fn'],['π','op'],['(','op'],[')','op'],['7'],['8'],['9'],['÷','op'],['²','op'],['√(','op'],['4'],['5'],['6'],['×','op'],['^','op'],['del','cl'],['1'],['2'],['3'],['-','op'],['ans','fn'],['clr','cl'],['0','w2'],['.'],['+','op'],['=','eq w2']];
+let ktok=[],kans=0,kjust=false,khist=[];
+const kl=t=>({'sin(':T('جا','sin'),'cos(':T('جتا','cos'),'tan(':T('ظا','tan'),'√(':'√','del':'⌫','clr':'C','ans':'Ans','-':'−','²':'x²','^':'xʸ'})[t]??t;
+const kd=t=>({'sin(':T('جا(','sin('),'cos(':T('جتا(','cos('),'tan(':T('ظا(','tan('),'ans':'Ans','-':'−'})[t]??t;
+function renderKeys(){$('#keys').innerHTML=K.map(([t,c])=>`<button type="button" class="k ${c||''}" data-t="${t}" aria-label="${t}">${kl(t)}</button>`).join('')}
+const kmap={'sin(':'s(','cos(':'c(','tan(':'t(','√(':'r(','π':'p','ans':'a','×':'*','÷':'/'};
+function calcEval(str){let i=0;const pk=()=>str[i];const cl=v=>Math.abs(v)<1e-12?0:v;
+ const num=()=>{const s=i;while(i<str.length&&/[0-9.]/.test(str[i]))i++;const t=str.slice(s,i);if((t.match(/\./g)||[]).length>1)throw 0;const v=parseFloat(t);if(isNaN(v))throw 0;return v};
+ function expr(){let v=term();while(pk()==='+'||pk()==='-'){const o=str[i++];const r=term();v=o==='+'?v+r:v-r}return v}
+ function term(){let v=un();for(;;){const c=pk();if(c==='*'||c==='/'){i++;const r=un();if(c==='/'){if(r===0)throw 'div';v/=r}else v*=r}else if(c!==undefined&&/[0-9.(psctra]/.test(c))v*=un();else break}return v}
+ function un(){if(pk()==='-'){i++;return -un()}if(pk()==='+'){i++;return un()}return pw()}
+ function pw(){const b=po();if(pk()==='^'){i++;return Math.pow(b,un())}return b}
+ function po(){let v=pr();while(pk()==='²'){i++;v=v*v}return v}
+ function pr(){const c=pk();if(c===undefined)throw 0;if(/[0-9.]/.test(c))return num();if(c==='p'){i++;return Math.PI}if(c==='a'){i++;return kans}
+  if(c==='('){i++;const v=expr();if(pk()!==')')throw 0;i++;return v}
+  if('sctr'.includes(c)){i++;const v=pr();if(c==='s')return cl(Math.sin(rad(v)));if(c==='c')return cl(Math.cos(rad(v)));if(c==='t'){if(Math.abs(Math.cos(rad(v)))<1e-12)throw 'und';return cl(Math.tan(rad(v)))}if(v<0)throw 'neg';return Math.sqrt(v)}
+  throw 0}
+ const v=expr();if(i<str.length)throw 0;return v}
+function kshow(res,err){$('#k-ex').textContent=ktok.map(kd).join('')||' ';const r=$('#k-rs');if(res!==undefined){r.textContent=res;r.style.color=err?'var(--bad)':''}}
+function kfmt(v){if(!Number.isFinite(v))throw 0;const a=Math.abs(v);return (a!==0&&(a>=1e12||a<1e-9))?v.toExponential(6):String(+v.toPrecision(12))}
+function kpress(t){
+ if(t==='clr'){ktok=[];kjust=false;kshow('0');return}
+ if(t==='del'){if(kjust){ktok=[];kjust=false}ktok.pop();kshow(ktok.length?$('#k-rs').textContent:'0');return}
+ if(t==='='){if(!ktok.length)return;let s=ktok.map(x=>kmap[x]??x).join('');const op=(s.match(/\(/g)||[]).length-(s.match(/\)/g)||[]).length;for(let i=0;i<op;i++){s+=')';ktok.push(')')}
+  try{const v=calcEval(s),f=kfmt(v);kans=v;kjust=true;kshow(f);khist.unshift({e:ktok.slice(),r:f});khist=khist.slice(0,5);renderHist()}catch(e){kshow(e==='div'?T('لا يمكن القسمة على صفر','Cannot divide by zero'):e==='und'?T('غير معرّف','Undefined'):e==='neg'?T('جذر عدد سالب','Root of a negative'):T('خطأ في الصيغة','Syntax error'),true)}return}
+ if(kjust){kjust=false;if(/^[0-9.]$|^π$|\($|^ans$/.test(t))ktok=[];else ktok=['ans']}
+ ktok.push(t);kshow()}
+function renderHist(){$('#k-hist').innerHTML=khist.map((h,i)=>`<button type="button" class="chip" data-h="${i}">${h.e.map(kd).join('')} = ${h.r}</button>`).join('')}
+$('#keys').addEventListener('click',e=>{const b=e.target.closest('.k');if(b)kpress(b.dataset.t)});
+$('#k-hist').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const h=khist[+b.dataset.h];ktok=h.e.slice();kjust=false;kshow(h.r)});
+$('#calc').addEventListener('keydown',e=>{const k=e.key;const map={'*':'×','/':'÷','x':'×','Enter':'=','=':'=','Backspace':'del','Escape':'clr','p':'π','s':'sin(','c':'cos(','t':'tan(','r':'√('};let t=null;if(/^[0-9.+\-^()]$/.test(k))t=k;else if(map[k])t=map[k];if(t){e.preventDefault();kpress(t);const b=$(`.k[data-t="${CSS.escape(t)}"]`);if(b){b.classList.add('pr');b.style.transform='scale(.94)';setTimeout(()=>b.style.transform='',140)}}});
+$('#calc').addEventListener('pointerdown',e=>{if(!e.target.closest('input'))setTimeout(()=>$('#calc').focus({preventScroll:true}),0)});
+
+/* mini tools */
+function distT(){const v=['dx1','dy1','dx2','dy2'].map(i=>num($('#'+i))),o=$('#d-out');if(v.some(a=>a==null)){o.innerHTML=T('أدخل الإحداثيات.','Enter the coordinates.');return}const [a,b,c,d]=v,dx=c-a,dy=d-b,D=Math.hypot(dx,dy),Y=T('ص','y');
+ o.innerHTML=`<div><span class="mute">${T('المسافة','Distance')}</span><br>${M(`d = √((${fx(dx)})² + (${fx(dy)})²) = √${fx(dx*dx+dy*dy)} ≈ ${fx(D,3)}`)}</div><div style="margin-top:8px"><span class="mute">${T('نقطة المنتصف','Midpoint')}</span><br>${M(`(${fx(a)} + ${fx(c)}) / 2 , (${fx(b)} + ${fx(d)}) / 2 = (${fx((a+c)/2)} , ${fx((b+d)/2)})`)}</div>`}
+['dx1','dy1','dx2','dy2'].forEach(id=>$('#'+id).addEventListener('input',distT));
+let pyM='h';
+function pyT(){$$('#py-mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===pyM));const A=T('أ','a'),B=T('ب','b'),C=T('ج','c');
+ $('#py-l1').innerHTML=pyM==='h'?T('الضلع ','Leg ')+M(A):T('الوتر ','Hypotenuse ')+M(C);$('#py-l2').innerHTML=pyM==='h'?T('الضلع ','Leg ')+M(B):T('الضلع المعلوم ','Known leg ')+M(A);
+ const x=num($('#py1')),y=num($('#py2')),o=$('#py-out');if(x==null||y==null||x<=0||y<=0){o.innerHTML=T('أدخل أطوالاً موجبة.','Enter positive lengths.');return}
+ if(pyM==='h'){const c=Math.hypot(x,y);o.innerHTML=M(`${C}² = ${A}² + ${B}²`)+'<br>'+M(`${C} = √(${fx(x)}² + ${fx(y)}²) = √${fx(x*x+y*y)} ≈ ${fx(c,3)}`)}
+ else{if(y>=x){o.innerHTML=`<span class="badc">${T('الوتر يجب أن يكون أطول من الضلع.','The hypotenuse must be longer than the leg.')}</span>`;return}const b=Math.sqrt(x*x-y*y);o.innerHTML=M(`${B}² = ${C}² − ${A}²`)+'<br>'+M(`${B} = √(${fx(x)}² − ${fx(y)}²) = √${fx(x*x-y*y)} ≈ ${fx(b,3)}`)}}
+$('#py-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pyM=b.dataset.m;if(pyM==='l'){$('#py1').value=13;$('#py2').value=5}else{$('#py1').value=3;$('#py2').value=4}pyT()});
+['py1','py2'].forEach(id=>$('#'+id).addEventListener('input',pyT));
+
+/* ---------- rules modal ---------- */
+function rulesData(){const x=X(),y=T('ص','y'),a=T('أ','a'),b=T('ب','b'),c=T('ج','c');return [
+ [T('المثلثات','Triangles'),[[T('مجموع زوايا المثلث','Triangle angle sum'),'∠1 + ∠2 + ∠3 = 180°'],[T('نظرية الزاوية الخارجية','Exterior angle theorem'),T('الخارجية = مجموع الداخليتين البعيدتين','exterior = sum of the two remote interior angles')],[T('التصنيف حسب الزوايا','By angles'),T('حاد: كل الزوايا < 90° · قائم: زاوية = 90° · منفرج: زاوية > 90°','acute: all < 90° · right: one = 90° · obtuse: one > 90°')],[T('التصنيف حسب الأضلاع','By sides'),T('متطابق الأضلاع · متطابق الضلعين · مختلف الأضلاع','equilateral · isosceles · scalene')],[T('المثلث المتطابق الضلعين','Isosceles triangle'),T('زاويتا القاعدة متطابقتان','base angles are congruent')],[T('المثلث المتطابق الأضلاع','Equilateral triangle'),T('كل زاوية = 60°','each angle = 60°')],[T('الزاويتان الحادتان في المثلث القائم','Acute angles of a right triangle'),'∠1 + ∠2 = 90°'],[T('متباينة المثلث','Triangle inequality'),`${a} + ${b} > ${c}`]]],
+ [T('الزوايا والتوازي','Angles & parallel lines'),[[T('المتقابلتان بالرأس','Vertical angles'),T('متطابقتان','congruent')],[T('المتجاورتان على مستقيم','Linear pair'),'∠1 + ∠2 = 180°'],[T('المتناظرتان','Corresponding'),T('متطابقتان','congruent')],[T('المتبادلتان داخلياً / خارجياً','Alternate interior / exterior'),T('متطابقتان','congruent')],[T('المتحالفتان','Same-side interior'),T('متكاملتان: مجموعهما 180°','supplementary: sum 180°')],[T('المتتامتان','Complementary'),'∠1 + ∠2 = 90°']]],
+ [T('تطابق المثلثات','Triangle congruence'),[['SSS',T('ثلاثة أضلاع (ض ض ض)','three sides')],['SAS',T('ضلعان والزاوية المحصورة (ض ز ض)','two sides and the included angle')],['ASA',T('زاويتان والضلع المحصور (ز ض ز)','two angles and the included side')],['AAS',T('زاويتان وضلع غير محصور (ز ز ض)','two angles and a non-included side')],[T('ليست حالات تطابق','Not congruence cases'),'AAA · SSA']]],
+ [T('الهندسة الإحداثية','Coordinate geometry'),[[T('الميل','Slope'),`m = (${y}₂ − ${y}₁) / (${x}₂ − ${x}₁)`],[T('المستقيمان المتوازيان','Parallel lines'),'m₁ = m₂'],[T('المستقيمان المتعامدان','Perpendicular lines'),'m₁ × m₂ = −1'],[T('أنواع الميل','Types of slope'),T('موجب ↗ · سالب ↘ · صفر (أفقي) · غير معرّف (رأسي)','positive ↗ · negative ↘ · zero (horizontal) · undefined (vertical)')],[T('صيغة الميل والمقطع','Slope-intercept form'),`${y} = m${x} + b`],[T('المسافة بين نقطتين','Distance'),`d = √((${x}₂ − ${x}₁)² + (${y}₂ − ${y}₁)²)`],[T('نقطة المنتصف','Midpoint'),`((${x}₁ + ${x}₂) / 2 , (${y}₁ + ${y}₂) / 2)`],[T('نظرية فيثاغورس','Pythagorean theorem'),`${c}² = ${a}² + ${b}²`]]]]}
+function renderRules(){let n=0;$('#rules').innerHTML=rulesData().map(([h,rs])=>`<div class="rgrp"><h3>${h}</h3><div class="rules">${rs.map(([t,f])=>`<div class="rule n" style="--i:${n++}"><b>${t}</b><span class="fm">${f}</span></div>`).join('')}</div></div>`).join('')}
+const modal=$('#modal');let lastFocus=null;
+function openM(){lastFocus=document.activeElement;modal.classList.add('open');setTimeout(()=>$('#mclose').focus(),50)}
+function closeM(){modal.classList.remove('open');if(lastFocus)lastFocus.focus({preventScroll:true})}
+$('#lawsBtn').addEventListener('click',openM);$('#lawsBtn2').addEventListener('click',openM);$('#mclose').addEventListener('click',closeM);
+modal.addEventListener('click',e=>{if(e.target===modal)closeM()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))closeM()});
+
+/* ---------- i18n ---------- */
+function splitWords(el,txt){el.innerHTML=txt.split(' ').map((w,i)=>`<span class="w" style="--i:${i}">${w}</span>`).join(' ')}
+function applyLang(){const h=document.documentElement;h.lang=lang;h.dir=lang==='ar'?'rtl':'ltr';document.title=L[lang].heroT;
+ let wi=0;$$('[data-i18n]').forEach(el=>{const v=L[lang][el.dataset.i18n];if(v==null)return;if(el.classList.contains('words')){if(el.closest('h1')){el.innerHTML=v.split(' ').map(w=>`<span class="w" style="--i:${wi++}">${w}</span>`).join(' ')}else splitWords(el,v)}else el.textContent=v});
+ $('#langLbl').textContent=lang==='ar'?'English':'العربية';$('.logo img').alt=T('شعار مدارس رواد الخليج','Rowad Al-Khaleej Schools logo');
+ const Y=T('ص','y'),x=X();[['s-l',''],['d-l','']].forEach(([p])=>{$('#'+p+'1').innerHTML=M(x+'₁');$('#'+p+'2').innerHTML=M(Y+'₁');$('#'+p+'3').innerHTML=M(x+'₂');$('#'+p+'4').innerHTML=M(Y+'₂')});
+ renderC();renderBInputs();drawB();ineqTool();render3();render4();render5();drawS();renderKeys();kshow();renderHist();distT();pyT();renderRules()}
+$('#langBtn').addEventListener('click',()=>{const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;const go=()=>{lang=lang==='ar'?'en':'ar';store.set('lang',lang);applyLang();$('#heroTxt').classList.remove('in');void document.body.offsetWidth;$('#heroTxt').classList.add('in')};
+ if(reduce){go();return}document.body.classList.add('sw');setTimeout(()=>{go();requestAnimationFrame(()=>document.body.classList.remove('sw'))},320)});
+
+/* ---------- init ---------- */
+S1.q=genC();S3.p=gen3();S5.q=gen5();
+applyLang();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+$$('.rv,.sh').forEach(el=>io.observe(el));
+requestAnimationFrame(()=>setTimeout(()=>$('#heroTxt').classList.add('in'),80));
+const navIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){$$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}}),{rootMargin:'-45% 0px -50% 0px'});
+$$('main section[id]').forEach(s=>navIO.observe(s));
+}
+</script>
+</body>
+</html>
